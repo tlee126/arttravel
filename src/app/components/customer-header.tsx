@@ -26,6 +26,7 @@ function HeaderContent({ accountControl, pathname = "" }: { accountControl: Reac
   const isIn = (root: string) => pathname === root || pathname.startsWith(root + "/");
   const links = [
     { label: "Trang chủ", href: "/", active: pathname === "/" },
+    { label: "Giới thiệu", href: "/gioi-thieu", active: isIn("/gioi-thieu") },
     { label: "Tour có lịch", href: "/tours", active: isIn("/tours") },
     {
       label: "Tour đoàn & sự kiện",

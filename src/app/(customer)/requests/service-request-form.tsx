@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { useActionState, useState } from "react";
 import { TurnstileField } from "@/app/components/turnstile-field";
@@ -70,12 +71,11 @@ export function ServiceRequestForm({
   }
 
   return (
-    <form
+    <ContactValidationForm
+      error={state.error}
+      submitError={clientEndError}
       action={action}
       className="service-request-form"
-      onSubmit={(event) => {
-        if (clientEndError) event.preventDefault();
-      }}
     >
       <LoadingFormStatus />
       {state.error ? (
@@ -214,6 +214,6 @@ export function ServiceRequestForm({
           <Link className="ui-button ui-button-secondary ui-button-lg" href="/services">Hủy</Link>
         </div>
       </div>
-    </form>
+    </ContactValidationForm>
   );
 }

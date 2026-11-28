@@ -1,5 +1,7 @@
 "use server";
 
+import { normalizePhone, validEmail } from "@/lib/contact-validation";
+
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -23,7 +25,6 @@ export type EmployeeActionState =
   | undefined;
 
 const employeeIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function requireEmployeeAdmin() {
   const access = await getInternalAccess();
@@ -48,10 +49,7 @@ function readPhone(formData: FormData) {
   if (typeof value !== "string") return undefined;
   const phone = value.trim();
   if (!phone) return null;
-  const digitCount = phone.replace(/\D/g, "").length;
-  return phone.length <= 32 && digitCount >= 6 && digitCount <= 15 && /^[+\d().\s-]+$/.test(phone)
-    ? phone
-    : undefined;
+  return normalizePhone(phone) ?? undefined;
 }
 
 function readRoles(formData: FormData): string[] | null {
@@ -106,7 +104,7 @@ export async function createEmployeeAction(
 
   if (
     !fullName || fullName.length < 2 ||
-    !email || !emailPattern.test(email) ||
+    !email || !validEmail(email) ||
     phone === undefined ||
     !roles
   ) {
@@ -194,7 +192,7 @@ export async function updateEmployeeProfileAction(
   const emailValue = readRequiredText(formData, "email", 254);
   const phone = readPhone(formData);
   const email = emailValue?.toLowerCase();
-  if (!fullName || fullName.length < 2 || !email || !emailPattern.test(email) || phone === undefined) {
+  if (!fullName || fullName.length < 2 || !email || !validEmail(email) || phone === undefined) {
     return { error: "Hãy kiểm tra họ tên, email và số điện thoại." };
   }
 

@@ -1,5 +1,7 @@
 "use server";
 
+import { normalizePhone, validEmail } from "@/lib/contact-validation";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireCustomerWriter } from "@/lib/customers/access";
@@ -22,15 +24,6 @@ function optionalText(formData: FormData, name: string, maxLength: number) {
   return trimmed || null;
 }
 
-function validPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return value.length >= 6 && value.length <= 32 && /^[+0-9(). -]+$/.test(value) && digits.length >= 6 && digits.length <= 15;
-}
-
-function validEmail(value: string | null) {
-  return value === null || (value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
-}
-
 function customerPath(id: string) {
   return `/internal/customers/${id}`;
 }
@@ -44,13 +37,13 @@ export async function createCustomerAction(formData: FormData) {
   await requireCustomerWriter();
   const typeValue = text(formData, "loai_khach_hang", 20);
   const name = text(formData, "ten_khach_hang", 200);
-  const phone = text(formData, "so_dien_thoai", 32);
+  const phone = normalizePhone(text(formData, "so_dien_thoai", 32) ?? "");
   const email = optionalText(formData, "email", 254);
   const note = optionalText(formData, "ghi_chu", 2000);
 
   if (
     !typeValue || !isCustomerType(typeValue) || !name || name.length < 2 ||
-    !phone || !validPhone(phone) || email === undefined || !validEmail(email) || note === undefined
+    !phone || email === undefined || (email !== null && !validEmail(email)) || note === undefined
   ) {
     redirect("/internal/customers/new?status=validation");
   }
@@ -82,13 +75,13 @@ export async function updateCustomerAction(formData: FormData) {
   const path = id && isUuid(id) ? customerPath(id) : "/internal/customers";
   const typeValue = text(formData, "loai_khach_hang", 20);
   const name = text(formData, "ten_khach_hang", 200);
-  const phone = text(formData, "so_dien_thoai", 32);
+  const phone = normalizePhone(text(formData, "so_dien_thoai", 32) ?? "");
   const email = optionalText(formData, "email", 254);
   const note = optionalText(formData, "ghi_chu", 2000);
 
   if (
     !id || !isUuid(id) || !typeValue || !isCustomerType(typeValue) || !name || name.length < 2 ||
-    !phone || !validPhone(phone) || email === undefined || !validEmail(email) || note === undefined
+    !phone || email === undefined || (email !== null && !validEmail(email)) || note === undefined
   ) {
     redirect(`${path}?status=validation`);
   }
@@ -118,13 +111,14 @@ export async function updateCustomerAction(formData: FormData) {
 function contactValues(formData: FormData) {
   const name = text(formData, "ho_ten", 120);
   const title = optionalText(formData, "chuc_danh", 120);
-  const phone = optionalText(formData, "so_dien_thoai", 32);
+  const rawPhone = optionalText(formData, "so_dien_thoai", 32);
+  const phone = typeof rawPhone === "string" ? normalizePhone(rawPhone) ?? undefined : rawPhone;
   const email = optionalText(formData, "email", 254);
   const note = optionalText(formData, "ghi_chu", 2000);
 
   if (
     !name || name.length < 2 || title === undefined || phone === undefined ||
-    (phone !== null && !validPhone(phone)) || email === undefined || !validEmail(email) || note === undefined
+    email === undefined || (email !== null && !validEmail(email)) || note === undefined
   ) return null;
 
   return { ho_ten: name, chuc_danh: title, so_dien_thoai: phone, email, ghi_chu: note };

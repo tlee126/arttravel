@@ -1,5 +1,7 @@
 "use server";
 
+import { normalizePhone, validEmail, EMAIL_ERROR, PHONE_ERROR } from "@/lib/contact-validation";
+
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -275,16 +277,6 @@ function parseLocalDateTime(value: string | null) {
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
-function validPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return value.length >= 6 && value.length <= 32 &&
-    /^[+0-9(). -]+$/.test(value) && digits.length >= 6 && digits.length <= 15;
-}
-
-function validEmail(value: string | null) {
-  return value === null || (value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
-}
-
 export async function submitServiceRequestAction(
   type: "TOUR_DOAN" | "SU_KIEN",
   _previousState: ServiceRequestActionState,
@@ -306,7 +298,7 @@ export async function submitServiceRequestAction(
   }
 
   const name = requiredText(formData, "ten_lien_he", 200);
-  const phone = requiredText(formData, "so_dien_thoai", 32);
+  const phone = normalizePhone(requiredText(formData, "so_dien_thoai", 32) ?? "");
   const email = identity.user.email ?? identity.profile.email;
   const packageValue = optionalText(formData, "ma_goi_dich_vu", 64);
   const content = requiredText(formData, "noi_dung_yeu_cau", 4000);
@@ -335,9 +327,11 @@ export async function submitServiceRequestAction(
     return { error: "Khoảng thời gian chưa hợp lệ.", fieldErrors: timeErrors };
   }
 
+  if (!phone) return { error: PHONE_ERROR };
+  if (!email || !validEmail(email)) return { error: EMAIL_ERROR };
+
   if (
-    !name || name.length < 2 || !phone || !validPhone(phone) ||
-    !email || !validEmail(email) ||
+    !name || name.length < 2 ||
     (packageValue !== null && (!packageValue || !isUuid(packageValue))) ||
     !content || content.length < 5 || note === undefined ||
     !Number.isSafeInteger(count) || count <= 0 || !locationOrType

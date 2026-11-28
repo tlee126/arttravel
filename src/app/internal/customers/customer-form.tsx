@@ -1,3 +1,4 @@
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import type { Customer } from "@/lib/customers/types";
 import { LoadingFormStatus } from "@/app/components/loading-signals";
@@ -14,7 +15,7 @@ export function CustomerForm({
   submitLabel: string;
 }) {
   return (
-    <form action={action} className="mt-5 grid gap-4 sm:grid-cols-2">
+    <ContactValidationForm action={action} className="mt-5 grid gap-4 sm:grid-cols-2">
       <LoadingFormStatus />
       {customer ? <input name="ma_khach_hang" type="hidden" value={customer.ma_khach_hang} /> : null}
       <label className="block text-sm font-medium" htmlFor="customer-type">
@@ -30,7 +31,7 @@ export function CustomerForm({
       </label>
       <label className="block text-sm font-medium" htmlFor="customer-phone">
         Số điện thoại <span className="text-red-700">*</span>
-        <input autoComplete="tel" className="ui-field mt-1.5 w-full" defaultValue={customer?.so_dien_thoai ?? ""} id="customer-phone" maxLength={32} minLength={6} name="so_dien_thoai" pattern="[+0-9(). -]{6,32}" required />
+        <input autoComplete="tel" className="ui-field mt-1.5 w-full" defaultValue={customer?.so_dien_thoai ?? ""} id="customer-phone" maxLength={32} name="so_dien_thoai" required type="tel" />
       </label>
       <label className="block text-sm font-medium" htmlFor="customer-email">
         Email
@@ -44,6 +45,6 @@ export function CustomerForm({
         <button className="ui-button ui-button-primary inline-flex items-center justify-center text-sm font-semibold text-white hover:bg-teal-700" type="submit">{submitLabel}</button>
         {!customer && <Link className="ui-button ui-button-secondary" href="/internal/customers">Hủy</Link>}
       </div>
-    </form>
+    </ContactValidationForm>
   );
 }

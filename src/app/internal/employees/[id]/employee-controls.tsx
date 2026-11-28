@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import { useActionState } from "react";
 import {
   setEmployeeRolesAction,
@@ -31,7 +32,7 @@ export function EmployeeControls({ employee, currentUserId }: { employee: Employ
     <div className="mt-7 grid gap-6 lg:grid-cols-2">
       <section className="ui-panel p-5 sm:p-7">
         <h2 className="text-lg font-semibold">Thông tin nhân viên</h2>
-        <form action={profileAction} className="mt-5 space-y-4">
+        <ContactValidationForm error={profileState?.error} action={profileAction} className="mt-5 space-y-4">
           <LoadingFormStatus />
           <div>
             <label className="block text-sm font-medium" htmlFor="edit-employee-name">Họ và tên</label>
@@ -43,12 +44,12 @@ export function EmployeeControls({ employee, currentUserId }: { employee: Employ
           </div>
           <div>
             <label className="block text-sm font-medium" htmlFor="edit-employee-phone">Số điện thoại</label>
-            <input className="ui-field mt-1.5 w-full" id="edit-employee-phone" maxLength={32} name="phone" inputMode="tel" defaultValue={employee.so_dien_thoai ?? ""} />
+            <input className="ui-field mt-1.5 w-full" id="edit-employee-phone" maxLength={32} name="phone" inputMode="tel" defaultValue={employee.so_dien_thoai ?? ""} type="tel" />
           </div>
           {profileState?.error ? <p className="rounded-lg bg-red-50 p-3 text-sm text-red-900" role="alert">{profileState.error}</p> : null}
           {profileState?.success ? <p className="rounded-lg bg-green-50 p-3 text-sm text-green-900" role="status">{profileState.success}</p> : null}
           <button className="ui-button ui-button-primary text-sm font-semibold text-white hover:bg-zinc-700 disabled:opacity-60" disabled={profilePending} type="submit">{profilePending ? "Đang lưu…" : "Lưu thông tin"}</button>
-        </form>
+        </ContactValidationForm>
       </section>
 
       <section className="ui-panel p-5 sm:p-7">

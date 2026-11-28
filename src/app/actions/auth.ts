@@ -1,5 +1,7 @@
 "use server";
 
+import { validEmail } from "@/lib/contact-validation";
+
 import { redirect } from "next/navigation";
 import { getInternalAccess } from "@/lib/auth/internal-user";
 import { clearInitialPasswordFlag } from "@/lib/supabase/admin-auth";
@@ -19,7 +21,7 @@ export async function signIn(
   }
 
   const normalizedEmail = email.trim();
-  if (!normalizedEmail || !password) {
+  if (!validEmail(normalizedEmail) || !password) {
     return { error: "Vui lòng nhập email và mật khẩu." };
   }
 

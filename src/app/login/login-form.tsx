@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import { useActionState } from "react";
 import { EnvelopeIcon } from "@phosphor-icons/react";
 import { signIn, type AuthFormState } from "@/app/actions/auth";
@@ -12,7 +13,7 @@ export function LoginForm() {
   const [state, formAction, isPending] = useActionState(signIn, initialState);
 
   return (
-    <form action={formAction} className="customer-login-form">
+    <ContactValidationForm action={formAction} className="customer-login-form">
       <LoadingFormStatus />
       <div>
         <label htmlFor="staff-login-email">Email</label>
@@ -30,6 +31,6 @@ export function LoginForm() {
       <button className="ui-button ui-button-primary ui-button-lg w-full" disabled={isPending} type="submit">
         {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
       </button>
-    </form>
+    </ContactValidationForm>
   );
 }

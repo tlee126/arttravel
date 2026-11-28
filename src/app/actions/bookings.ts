@@ -1,5 +1,7 @@
 "use server";
 
+import { normalizePhone, validEmail, EMAIL_ERROR, PHONE_ERROR } from "@/lib/contact-validation";
+
 import { revalidatePath } from "next/cache";
 import { callProtectedIntakeRpc } from "@/lib/supabase/public-intake";
 import { isUuid } from "@/lib/tours/domain";
@@ -25,15 +27,6 @@ function readOptionalText(formData: FormData, name: string, maxLength: number) {
   return trimmed.length <= maxLength ? trimmed || null : undefined;
 }
 
-function isValidPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return value.length >= 6 && value.length <= 32 && /^[+0-9(). -]+$/.test(value) && digits.length >= 6 && digits.length <= 15;
-}
-
-function isValidEmail(value: string | null) {
-  return value === null || (value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
-}
-
 export async function submitScheduledTourBooking(
   _previousState: BookingFormState,
   formData: FormData,
@@ -52,14 +45,16 @@ export async function submitScheduledTourBooking(
   const tourId = readText(formData, "ma_tour", 64);
   const departureId = readText(formData, "ma_lich_khoi_hanh", 64);
   const customerName = readText(formData, "ten_khach_hang", 200);
-  const phone = readText(formData, "so_dien_thoai", 32);
+  const phone = normalizePhone(readText(formData, "so_dien_thoai", 32) ?? "");
   const note = readOptionalText(formData, "ghi_chu", 2000);
   const email = identity.user.email ?? identity.profile.email;
 
+  if (!phone) return { error: PHONE_ERROR };
+  if (!email || !validEmail(email)) return { error: EMAIL_ERROR };
+
   if (
     !tourId || !isUuid(tourId) || !departureId || !isUuid(departureId) ||
-    !customerName || customerName.length < 2 || !phone || !isValidPhone(phone) ||
-    !email || !isValidEmail(email) || note === undefined
+    !customerName || customerName.length < 2 || note === undefined
   ) {
     return { error: "Thông tin liên hệ chưa hợp lệ. Hãy kiểm tra họ tên, số điện thoại, email và ghi chú." };
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { useActionState } from "react";
 import { createEmployeeAction, type EmployeeActionState } from "@/app/actions/employees";
@@ -13,7 +14,7 @@ export function NewEmployeeForm() {
   );
 
   return (
-    <form action={formAction} className="mt-7 space-y-5">
+    <ContactValidationForm error={state?.error} action={formAction} className="mt-7 space-y-5">
       <LoadingFormStatus />
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
@@ -26,7 +27,7 @@ export function NewEmployeeForm() {
         </div>
         <div className="sm:col-span-2">
           <label className="block text-sm font-medium" htmlFor="employee-phone">Số điện thoại <span className="font-normal text-zinc-500">(không bắt buộc)</span></label>
-          <input autoComplete="tel" className="ui-field mt-1.5 w-full" id="employee-phone" maxLength={32} name="phone" inputMode="tel" />
+          <input autoComplete="tel" className="ui-field mt-1.5 w-full" id="employee-phone" maxLength={32} name="phone" inputMode="tel" type="tel" />
         </div>
       </div>
 
@@ -60,6 +61,6 @@ export function NewEmployeeForm() {
         </button>
         <Link className="ui-button ui-button-secondary" href="/internal/employees">Hủy</Link>
       </div>
-    </form>
+    </ContactValidationForm>
   );
 }

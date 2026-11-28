@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import Image from "next/image";
 import { useActionState } from "react";
 import { EnvelopeIcon, PhoneIcon, UserIcon } from "@phosphor-icons/react";
@@ -33,7 +34,7 @@ function ActionMessages({ state }: { state: CustomerAuthState }) {
 export function CustomerLoginForm({ returnTo }: { returnTo: string }) {
   const [state, action, pending] = useActionState(customerSignInAction, initialState);
   return (
-    <form action={action} className="customer-login-form">
+    <ContactValidationForm error={state?.error} action={action} className="customer-login-form">
       <LoadingFormStatus />
       <input name="next" type="hidden" value={returnTo} />
       <div>
@@ -47,7 +48,7 @@ export function CustomerLoginForm({ returnTo }: { returnTo: string }) {
       <Link className="customer-login-forgot" href="/account/forgot-password">Quên mật khẩu?</Link>
       <ActionMessages state={state} />
       <button className={`${buttonClass} ui-button-lg`} disabled={pending} type="submit">{pending ? "Đang đăng nhập…" : "Đăng nhập"}</button>
-    </form>
+    </ContactValidationForm>
   );
 }
 
@@ -72,7 +73,7 @@ export function CustomerGoogleButton({ returnTo = "/account", loginStyle = false
 export function CustomerRegisterForm({ returnTo }: { returnTo: string }) {
   const [state, action, pending] = useActionState(customerSignUpAction, initialState);
   return (
-    <form action={action} className="customer-login-form">
+    <ContactValidationForm error={state?.error} action={action} className="customer-login-form">
       <LoadingFormStatus />
       <input name="next" type="hidden" value={returnTo} />
       <div>
@@ -86,7 +87,7 @@ export function CustomerRegisterForm({ returnTo }: { returnTo: string }) {
         <label htmlFor="customer-register-phone">Số điện thoại</label>
         <div className="customer-login-field">
           <PhoneIcon aria-hidden="true" />
-          <input autoComplete="tel" className={inputClass} id="customer-register-phone" maxLength={32} minLength={6} name="phone" pattern="[+0-9(). -]{6,32}" required type="tel" />
+          <input autoComplete="tel" className={inputClass} id="customer-register-phone" maxLength={32} name="phone" required type="tel" />
         </div>
       </div>
       <div>
@@ -100,21 +101,21 @@ export function CustomerRegisterForm({ returnTo }: { returnTo: string }) {
       <AuthPasswordField autoComplete="new-password" id="customer-register-password-confirmation" label="Nhập lại mật khẩu" maxLength={128} minLength={12} name="password_confirmation" required />
       <ActionMessages state={state} />
       <button className={`${buttonClass} ui-button-lg`} disabled={pending} type="submit">{pending ? "Đang tạo tài khoản…" : "Tạo tài khoản"}</button>
-    </form>
+    </ContactValidationForm>
   );
 }
 
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestCustomerPasswordResetAction, initialState);
   return (
-    <form action={action} className="mt-6 grid gap-4">
+    <ContactValidationForm error={state?.error} action={action} className="mt-6 grid gap-4">
       <LoadingFormStatus />
       <label className="text-sm font-medium" htmlFor="customer-reset-email">Email tài khoản
         <input autoComplete="email" className={inputClass} id="customer-reset-email" maxLength={254} name="email" required type="email" />
       </label>
       <ActionMessages state={state} />
       <button className={buttonClass} disabled={pending} type="submit">{pending ? "Đang gửi…" : "Gửi hướng dẫn"}</button>
-    </form>
+    </ContactValidationForm>
   );
 }
 
@@ -146,18 +147,18 @@ export function CompleteCustomerProfileForm({
 }) {
   const [state, action, pending] = useActionState(completeCustomerProfileAction, initialState);
   return (
-    <form action={action} className="mt-6 grid gap-4 sm:grid-cols-2">
+    <ContactValidationForm error={state?.error} action={action} className="mt-6 grid gap-4 sm:grid-cols-2">
       <LoadingFormStatus />
       <input name="returnTo" type="hidden" value={returnTo} />
       <label className="text-sm font-medium" htmlFor="customer-profile-name">Họ và tên
         <input autoComplete="name" className={inputClass} defaultValue={defaultName} id="customer-profile-name" maxLength={200} minLength={2} name="name" required />
       </label>
       <label className="text-sm font-medium" htmlFor="customer-profile-phone">Số điện thoại
-        <input autoComplete="tel" className={inputClass} defaultValue={defaultPhone} id="customer-profile-phone" maxLength={32} minLength={6} name="phone" pattern="[+0-9(). -]{6,32}" required type="tel" />
+        <input autoComplete="tel" className={inputClass} defaultValue={defaultPhone} id="customer-profile-phone" maxLength={32} name="phone" required type="tel" />
       </label>
       <div className="sm:col-span-2"><ActionMessages state={state} /></div>
       <button className={`${buttonClass} sm:col-span-2`} disabled={pending} type="submit">{pending ? "Đang lưu hồ sơ…" : "Lưu hồ sơ"}</button>
-    </form>
+    </ContactValidationForm>
   );
 }
 
@@ -172,13 +173,13 @@ export function UpdateCustomerProfileForm({
 }) {
   const [state, action, pending] = useActionState(updateCustomerProfileAction, initialState);
   return (
-    <form action={action} className="customer-profile-form grid gap-x-7 gap-y-3 sm:grid-cols-2">
+    <ContactValidationForm error={state?.error} action={action} className="customer-profile-form grid gap-x-7 gap-y-3 sm:grid-cols-2">
       <LoadingFormStatus />
       <label className="text-sm font-medium" htmlFor="customer-edit-name">Họ và tên
         <input autoComplete="name" className={inputClass} defaultValue={name} id="customer-edit-name" maxLength={200} minLength={2} name="name" required />
       </label>
       <label className="text-sm font-medium" htmlFor="customer-edit-phone">Số điện thoại
-        <input autoComplete="tel" className={inputClass} defaultValue={phone} id="customer-edit-phone" maxLength={32} minLength={6} name="phone" pattern="[+0-9(). -]{6,32}" required type="tel" />
+        <input autoComplete="tel" className={inputClass} defaultValue={phone} id="customer-edit-phone" maxLength={32} name="phone" required type="tel" />
       </label>
       <label className="text-sm font-medium sm:col-span-2" htmlFor="customer-edit-email">Email đăng nhập
         <input autoComplete="email" className={inputClass} defaultValue={email} id="customer-edit-email" maxLength={254} name="email" required type="email" />
@@ -186,6 +187,6 @@ export function UpdateCustomerProfileForm({
       </label>
       <div className="sm:col-span-2"><ActionMessages state={state} /></div>
       <button className={`${buttonClass} sm:col-span-2`} disabled={pending} type="submit">{pending ? "Đang cập nhật…" : "Lưu thay đổi"}</button>
-    </form>
+    </ContactValidationForm>
   );
 }

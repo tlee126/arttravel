@@ -1,5 +1,7 @@
 "use server";
 
+import { normalizePhone, validEmail, EMAIL_ERROR, PHONE_ERROR } from "@/lib/contact-validation";
+
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -20,17 +22,8 @@ function text(formData: FormData, name: string, maxLength: number) {
   return trimmed && trimmed.length <= maxLength ? trimmed : null;
 }
 
-function validEmail(value: string) {
-  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
 function validName(value: string) {
   return value.length >= 2 && value.length <= 200;
-}
-
-function validPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return value.length >= 6 && value.length <= 32 && /^[+0-9(). -]+$/.test(value) && digits.length >= 6 && digits.length <= 15;
 }
 
 function validPassword(value: string) {
@@ -126,14 +119,16 @@ export async function customerSignUpAction(
 ): Promise<CustomerAuthState> {
   const returnTo = safeCustomerReturnTo(formData.get("next"));
   const name = text(formData, "name", 200);
-  const phone = text(formData, "phone", 32);
+  const phone = normalizePhone(text(formData, "phone", 32) ?? "");
   const email = text(formData, "email", 254)?.toLowerCase();
   const password = formData.get("password");
   const confirmation = formData.get("password_confirmation");
 
+  if (!phone) return { error: PHONE_ERROR };
+  if (!email || !validEmail(email)) return { error: EMAIL_ERROR };
   if (
-    !name || !validName(name) || !phone || !validPhone(phone) ||
-    !email || !validEmail(email) || typeof password !== "string" ||
+    !name || !validName(name) ||
+    typeof password !== "string" ||
     typeof confirmation !== "string" || !validPassword(password) ||
     password !== confirmation
   ) {
@@ -235,8 +230,9 @@ export async function completeCustomerProfileAction(
 ): Promise<CustomerAuthState> {
   const returnTo = safeCustomerReturnTo(formData.get("returnTo"));
   const name = text(formData, "name", 200);
-  const phone = text(formData, "phone", 32);
-  if (!name || !validName(name) || !phone || !validPhone(phone)) {
+  const phone = normalizePhone(text(formData, "phone", 32) ?? "");
+  if (!phone) return { error: PHONE_ERROR };
+  if (!name || !validName(name)) {
     return { error: "Nhập họ tên từ 2 đến 200 ký tự và số điện thoại hợp lệ." };
   }
 
@@ -268,9 +264,11 @@ export async function updateCustomerProfileAction(
   formData: FormData,
 ): Promise<CustomerAuthState> {
   const name = text(formData, "name", 200);
-  const phone = text(formData, "phone", 32);
+  const phone = normalizePhone(text(formData, "phone", 32) ?? "");
   const email = text(formData, "email", 254)?.toLowerCase();
-  if (!name || !validName(name) || !phone || !validPhone(phone) || !email || !validEmail(email)) {
+  if (!phone) return { error: PHONE_ERROR };
+  if (!email || !validEmail(email)) return { error: EMAIL_ERROR };
+  if (!name || !validName(name)) {
     return { error: "Nhập họ tên, số điện thoại và email hợp lệ." };
   }
 

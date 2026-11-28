@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactValidationForm } from "@/app/components/contact-validation-form";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { useActionState, useMemo, useState } from "react";
 import { TurnstileField } from "@/app/components/turnstile-field";
@@ -64,7 +65,7 @@ export function ScheduledTourBookingForm({
   }
 
   return (
-    <form
+    <ContactValidationForm error={selectionError || state.error}
       action={formAction}
       className="booking-form"
       onSubmit={(event) => {
@@ -172,7 +173,7 @@ export function ScheduledTourBookingForm({
           </label>
           <label className="tour-field" htmlFor="booking-phone">
             <span>Số điện thoại <b aria-hidden="true">*</b></span>
-            <input className="ui-field" autoComplete="tel" defaultValue={customer.phone} id="booking-phone" maxLength={32} minLength={6} name="so_dien_thoai" pattern="[+0-9(). -]{6,32}" required />
+            <input className="ui-field" autoComplete="tel" defaultValue={customer.phone} id="booking-phone" maxLength={32} name="so_dien_thoai" required type="tel" />
           </label>
           <div className="tour-field">
             <label htmlFor="booking-email">Email đăng nhập</label>
@@ -201,6 +202,6 @@ export function ScheduledTourBookingForm({
           <Link className="ui-button ui-button-secondary ui-button-lg" href={`/tours/${tourId}#lich-khoi-hanh`}>Hủy</Link>
         </div>
       </div>
-    </form>
+    </ContactValidationForm>
   );
 }

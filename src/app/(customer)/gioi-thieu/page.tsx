@@ -9,6 +9,7 @@ import { CustomerSectionDivider } from "@/app/components/customer-decorations";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { Icon } from "@/app/components/ui-icon";
 import styles from "./about.module.css";
+import { StoryPhotos } from "./story-photos";
 
 export const metadata: Metadata = {
   title: "Giới thiệu ArtTravel",
@@ -62,15 +63,7 @@ export default function AboutPage() {
     <main className={styles.page}>
       <div className={`tour-shell ${styles.content}`}>
         <section className={styles.story} aria-labelledby="about-title">
-          <div className={styles.collage}>
-            <div className={styles.storyPhoto}>
-              <Image alt="Phố cổ Hội An với đèn lồng và giàn hoa giấy" fill sizes="(max-width: 720px) 94vw, (max-width: 1240px) 48vw, 580px"
-                src="/seed/tours/tour-05/tour-05-da-nang-hoi-an-gallery-01-pho-co-hoi-an.webp" />
-            </div>
-            <div className={styles.insetPhoto}>
-              <Image alt="" fill sizes="(max-width: 720px) 27vw, 150px" src="/banners/destination-showcase/hoi-an.webp" />
-            </div>
-          </div>
+          <StoryPhotos />
           <div className={styles.storyCopy}>
             <div className={styles.titleLine}>
               <h1 id="about-title">Câu chuyện ArtTravel</h1>

@@ -46,6 +46,26 @@
   box-shadow: 0 4px 12px #55361846;
 }
 .insetPhoto img { object-position: center 37%; }
+.photoPlayback {
+  position: absolute;
+  inset: auto auto .65rem .65rem;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--brand-secondary);
+  color: var(--paper);
+  cursor: pointer;
+}
+.photoPlayback:hover { background: var(--brand-secondary-hover); }
+.photoPlayback:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .photoPlayback { display: none; }
+}
+
 .storyCopy {
   padding-block: clamp(.15rem, 1.1vw, .85rem) clamp(1.5rem, 4vw, 3rem);
   background: url("/decorations/cloud-ornament-02.webp") right bottom / 30% auto no-repeat;

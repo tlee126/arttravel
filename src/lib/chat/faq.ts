@@ -8,6 +8,21 @@ const bookings: ChatLink = { href: "/account/bookings", label: "Booking của t�
 
 const questions: { match: RegExp; text: string; links?: ChatLink[] }[] = [
   {
+    match: /\b(thanh toan (?:online|truc tuyen)|tra tien (?:tren web|online)|cong thanh toan)\b/,
+    text: "Bạn gửi yêu cầu đặt tour trên web và theo dõi kỳ thanh toán trong tài khoản. Khi cần biết cách chuyển tiền hoặc thanh toán, hãy liên hệ ArtTravel để xác nhận hướng dẫn.",
+    links: [bookings, requests, contact],
+  },
+  {
+    match: /\b(tour ghep|tour co lich)\b.*\b(khac gi|khac nhau|so sanh)\b.*\btour doan\b|\bso sanh\b.*\b(tour ghep|tour co lich)\b.*\btour doan\b/,
+    text: "Tour có lịch cho phép bạn chọn ngày khởi hành và gửi yêu cầu đặt chỗ. Với Tour đoàn, bạn gửi điểm đến, ngày dự kiến và số khách để ArtTravel tư vấn và lập báo giá riêng.",
+    links: [{ href: "/tours", label: "Tour có lịch" }, { href: "/requests/group-tour", label: "Gửi yêu cầu Tour đoàn" }],
+  },
+  {
+    match: /\b(can dang nhap|phai dang nhap|khong dang nhap|can tai khoan)\b.*\b(dat|gui yeu cau)\b|\b(dat tour|gui yeu cau)\b.*\b(can dang nhap|phai dang nhap|can tai khoan)\b/,
+    text: "Bạn có thể xem tour và dịch vụ công khai trước. Để gửi yêu cầu đặt tour hoặc yêu cầu dịch vụ, hãy đăng nhập và hoàn tất hồ sơ liên hệ.",
+    links: [{ href: "/account/login", label: "Đăng nhập" }, { href: "/account/register", label: "Đăng ký" }],
+  },
+  {
     match: /\b(khong nhan duoc|chua nhan duoc|khong thay)\b.*\b(email|thu xac nhan|mail)\b/,
     text: "Bạn hãy kiểm tra địa chỉ email đã nhập và thư mục thư rác. Nếu vẫn chưa thấy email, hãy liên hệ ArtTravel để được hỗ trợ.",
     links: [contact],

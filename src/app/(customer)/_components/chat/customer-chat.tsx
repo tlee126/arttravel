@@ -16,11 +16,12 @@ import { MESSAGE_LIMIT, type ChatContext, type ChatLink } from "@/lib/chat/langu
 import styles from "./customer-chat.module.css";
 
 const suggestions = [
-  { question: "Tour nào đang mở bán?", Glyph: SuitcaseRollingIcon },
+  { question: "Tour miền Bắc có gì?", Glyph: SuitcaseRollingIcon },
   { question: "Tư vấn Tour đoàn", Glyph: null },
   { question: "Tổ chức Gala Dinner", Glyph: CheersIcon },
   { question: "Xem booking của tôi", Glyph: CalendarCheckIcon },
 ];
+const chatPages = new Set(["/", "/tours", "/services", "/gioi-thieu"]);
 const brandLogo = "/brand/arttravel-logo.webp";
 
 type Message = { id: number; from: "customer" | "assistant"; text: string; links?: ChatLink[]; error?: boolean };
@@ -28,6 +29,8 @@ type Message = { id: number; from: "customer" | "assistant"; text: string; links
 export function CustomerChat() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const visible = chatPages.has(pathname.replace(/\/$/, "") || "/");
+  const panelOpen = visible && open;
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [pending, setPending] = useState(false);
@@ -62,21 +65,21 @@ export function CustomerChat() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!panelOpen) return;
     const focusTarget = window.matchMedia("(max-width: 640px)").matches ? dismiss : input;
     focusTarget.current?.focus({ preventScroll: true });
-  }, [open]);
+  }, [panelOpen]);
 
   useEffect(() => {
     const list = transcript.current;
-    if (!open || !list) return;
+    if (!panelOpen || !list) return;
     const last = list.querySelector('[role="log"]')?.lastElementChild;
     if (!pending && last && last.getBoundingClientRect().height > list.clientHeight) {
       list.scrollTop += last.getBoundingClientRect().top - list.getBoundingClientRect().top;
     } else {
       list.scrollTop = list.scrollHeight;
     }
-  }, [open, messages, pending]);
+  }, [panelOpen, messages, pending]);
 
   function close(restoreFocus = true) {
     setOpen(false);
@@ -121,10 +124,10 @@ export function CustomerChat() {
     void send(draft);
   }
 
-  const inline = /^\/tours\/[^/]+(?:\/booking)?\/?$|^\/requests\/(group-tour|event)\/?$/.test(pathname);
+  if (!visible) return null;
 
   return (
-    <aside className={styles.widget} data-inline={inline || undefined} aria-label="Hỗ trợ ArtTravel">
+    <aside className={styles.widget} aria-label="Hỗ trợ ArtTravel">
       {open ? (
         <section
           id="arttravel-chat-panel"
@@ -151,7 +154,7 @@ export function CustomerChat() {
             <div role="log" aria-label="Tin nhắn" aria-live="polite" className={styles.messages}>
               <div className={styles.greeting}>
                 <Icon name="chat" size="lg" />
-                <p>Chào bạn! Mình có thể giúp tìm tour, tra lịch và giá, hoặc tư vấn Tour đoàn và Sự kiện.</p>
+                <p>Chào bạn! Mình có thể giúp tìm tour theo miền, tra lịch và giá, hoặc tư vấn Tour đoàn và Sự kiện.</p>
               </div>
               {messages.map((message) => (
                 <div className={styles[message.from]} key={message.id} data-error={message.error || undefined}>

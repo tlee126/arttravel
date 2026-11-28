@@ -3,8 +3,40 @@ import type { ServiceType } from "../services/types";
 
 export const MESSAGE_LIMIT = 400;
 
+export const tourRegionLabels = { bac: "miền Bắc", trung: "miền Trung", nam: "miền Nam" } as const;
+export type TourRegion = keyof typeof tourRegionLabels;
+
+const regionDestinations: Record<TourRegion, string[]> = {
+  bac: ["ha noi", "ha giang", "cao bang", "bac kan", "lang son", "tuyen quang", "thai nguyen", "yen bai", "lao cai", "phan xi pang", "fansipan", "sa pa", "mu cang chai", "lai chau", "dien bien", "son la", "moc chau", "hoa binh", "mai chau", "phu tho", "vinh phuc", "bac ninh", "bac giang", "quang ninh", "ha long", "co to", "van don", "hai phong", "cat ba", "hai duong", "hung yen", "thai binh", "ha nam", "nam dinh", "ninh binh", "trang an", "tam coc", "hoa lu"],
+  trung: ["thanh hoa", "sam son", "pu luong", "nghe an", "cua lo", "ha tinh", "quang binh", "phong nha", "quang tri", "hue", "lang co", "hai van", "da nang", "ba na", "quang nam", "hoi an", "my son", "quang ngai", "ly son", "binh dinh", "quy nhon", "phu yen", "tuy hoa", "khanh hoa", "nha trang", "ninh thuan", "phan rang", "binh thuan", "phan thiet", "mui ne", "kon tum", "gia lai", "dak lak", "buon ma thuot", "dak nong", "lam dong", "da lat", "bao loc", "tay nguyen"],
+  nam: ["ho chi minh", "sai gon", "tp hcm", "hcm", "cu chi", "can gio", "tay ninh", "binh duong", "binh phuoc", "dong nai", "ba ria", "vung tau", "ho tram", "con dao", "long an", "tien giang", "my tho", "ben tre", "vinh long", "tra vinh", "dong thap", "an giang", "chau doc", "kien giang", "ha tien", "phu quoc", "can tho", "soc trang", "hau giang", "bac lieu", "ca mau", "mien tay", "dong bang song cuu long", "dong nam bo"],
+};
+
+function isTourRegion(value: unknown): value is TourRegion {
+  return value === "bac" || value === "trung" || value === "nam";
+}
+
+export function tourRegionsIn(text: string): TourRegion[] {
+  const regions = new Set<TourRegion>();
+  const explicit = [...text.matchAll(/\b(?:mien|khu vuc) (bac|trung|nam)\b/g)];
+  for (const [, region] of explicit) if (isTourRegion(region)) regions.add(region);
+  const short = text.match(/^(?:(?:con|the|tour|di) )*(bac|trung|nam)(?: thi sao| co gi)?$/)?.[1];
+  if (isTourRegion(short)) regions.add(short);
+  if (/\bbac bo\b/.test(text)) regions.add("bac");
+  if (/\btrung bo\b/.test(text)) regions.add("trung");
+  if (/\bnam bo\b/.test(text)) regions.add("nam");
+  return [...regions];
+}
+
+export function matchesTourRegion(destination: string, region: TourRegion) {
+  const text = normalize(destination);
+  return tourRegionsIn(text).includes(region) ||
+    regionDestinations[region].some((place) => includesPhrase(text, place));
+}
+
 export type ChatContext = {
   tourId?: string;
+  region?: TourRegion;
   destination?: string;
   packageId?: string;
   serviceType?: ServiceType;
@@ -67,6 +99,7 @@ const eventTypes = [
 ] as const;
 
 export function recognize(text: string, context: ChatContext) {
+  const regions = tourRegionsIn(text);
   const eventType = eventTypes.find(([pattern]) => pattern.test(text))?.[1];
   const hasGroup = /\b(tour doan|tour rieng|du lich doan|tour cong ty|company trip|du lich doanh nghiep|du lich hoc duong|team building|teambuilding)\b/.test(text);
   const hasEvent = Boolean(eventType) || /\b(su kien|event)\b/.test(text);
@@ -81,8 +114,8 @@ export function recognize(text: string, context: ChatContext) {
     || Boolean((context.tourId || context.packageId) && /^(bao nhieu|bn)$/.test(text));
   const detail = /\b(bao gom|bao tron|gom gi|thanh phan|hang muc|dieu kien|chi tiet|lich trinh|dich vu)\b/.test(text) || Boolean(tourDetailTopic(text));
   const schedule = /\b(lich|khoi hanh|chuyen|cuoi tuan|hom nay|ngay mai|tuan nay|tuan sau|thang nay|thang sau|con cho|het cho)\b/.test(text);
-  const isPackage = serviceType || /\bgoi\b/.test(text) || ((context.serviceType || context.pending === "service") && !context.tourId && !/\btour\b/.test(text));
-  const info = { eventType, serviceType, age, guests, price, detail, schedule };
+  const isPackage = serviceType || /\bgoi\b/.test(text) || ((context.serviceType || context.pending === "service") && !context.tourId && !regions.length && !/\btour\b/.test(text));
+  const info = { regions, eventType, serviceType, age, guests, price, detail, schedule };
 
   if (serviceType && /\bbao gia\b/.test(text) && !/\b(cua toi|cua minh|da gui|xem|tra cuu|khach khac)\b/.test(text)) return { ...info, intent: "REQUEST_GUIDE" } as const;
   if (/\b(booking|khach khac|nguoi khac|ma don|bao gia|thanh toan|hoan tien|giao dich|tai khoan|dang ky|dang nhap|dang xuat|quen mat khau|kiem tra don)\b/.test(text)
@@ -96,13 +129,14 @@ export function recognize(text: string, context: ChatContext) {
   if (serviceType === "SU_KIEN") return { ...info, intent: "EVENT_PACKAGE" } as const;
   if (child) return { ...info, intent: "CHILD_PRICE" } as const;
   if (/\b(ngan sach|duoi|toi da|khong qua|tam)\b/.test(text) && /\b(trieu|tr|k|nghin|ngan|vnd|dong)\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
+  if (/\b(re nhat|gia thap nhat|gia re nhat)\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
   if (price) return { ...info, intent: "PRICE_LOOKUP" } as const;
   if (detail && (context.tourId || tourDetailTopic(text))) return { ...info, intent: "TOUR_DETAIL" } as const;
   if (schedule) return { ...info, intent: "DEPARTURE_LOOKUP" } as const;
   if (detail && /\btour\b/.test(text)) return { ...info, intent: "TOUR_DETAIL" } as const;
   if (/\b(so sanh tour|so sanh chuyen di)|^so sanh\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
   if (/\b(diem den|di dau|tour di|tour o)\b/.test(text)) return { ...info, intent: "SEARCH_DESTINATION" } as const;
-  if (/\b(tour|du lich|chuyen di|lich di)\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
+  if (regions.length || /\b(tour|du lich|chuyen di|lich di)\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
   if (/\b(xin chao|chao|hello|hi|alo)\b/.test(text)) return { ...info, intent: "GREETING" } as const;
   return { ...info, intent: "UNKNOWN" } as const;
 }
@@ -213,6 +247,7 @@ export function sanitizeContext(value: unknown): ChatContext {
 
   return {
     tourId: uuid("tourId"),
+    region: isTourRegion(input.region) ? input.region : undefined,
     packageId: uuid("packageId"),
     departureId: uuid("departureId"),
     destination: typeof input.destination === "string" ? cleanSearch(input.destination) || undefined : undefined,

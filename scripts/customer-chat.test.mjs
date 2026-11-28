@@ -115,3 +115,39 @@ test("Context chỉ nhận trường công khai và UUID hợp lệ", () => {
   assert.equal("customerId" in context, false);
   assert.equal("email" in context, false);
 });
+
+test("Nhận diện câu hỏi theo miền, viết không dấu và câu hỏi nối tiếp", () => {
+  for (const [question, region] of [
+    ["Tour miền Bắc có gì?", "bac"],
+    ["tour mien trung duoi 3 trieu", "trung"],
+    ["còn miền Nam?", "nam"],
+    ["Trung thì sao?", "trung"],
+  ]) {
+    const result = recognize(normalize(question), { region: "bac" });
+    assert.deepEqual(result.regions, [region]);
+    assert.equal(result.intent, "SEARCH_TOUR");
+  }
+  assert.deepEqual(recognize(normalize("Tour Bắc Ninh"), {}).regions, []);
+  assert.deepEqual(recognize(normalize("Tour miền Bắc và miền Nam"), {}).regions, ["bac", "nam"]);
+  assert.equal(recognize(normalize("Còn miền Nam?"), { serviceType: "TOUR_DOAN" }).intent, "SEARCH_TOUR");
+  assert.equal(recognize(normalize("giá rẻ nhất?"), { region: "trung" }).intent, "SEARCH_TOUR");
+  assert.equal(sanitizeContext({ region: "nam" }).region, "nam");
+  assert.equal(sanitizeContext({ region: "unknown" }).region, undefined);
+});
+
+test("Phân miền theo điểm đến, gồm địa danh và tuyến qua nhiều vùng", async () => {
+  const { matchesTourRegion } = await import("../src/lib/chat/language.ts");
+  assert.equal(matchesTourRegion("Ninh Bình – Hạ Long", "bac"), true);
+  assert.equal(matchesTourRegion("Đà Lạt", "trung"), true);
+  assert.equal(matchesTourRegion("Phan Thiết – Mũi Né", "nam"), false);
+  assert.equal(matchesTourRegion("Phú Quốc", "nam"), true);
+  assert.equal(matchesTourRegion("Đà Nẵng / Hà Nội", "trung"), true);
+  assert.equal(matchesTourRegion("Đà Nẵng / Hà Nội", "bac"), true);
+  assert.equal(matchesTourRegion("Không rõ", "nam"), false);
+});
+
+test("Hướng dẫn thanh toán, loại tour và điều kiện gửi yêu cầu", () => {
+  assert.ok(findFaq(normalize("Có thanh toán online được không?"))?.links.some(({ href }) => href === "/account/bookings"));
+  assert.ok(findFaq(normalize("Tour có lịch khác gì tour đoàn?"))?.links.some(({ href }) => href === "/requests/group-tour"));
+  assert.ok(findFaq(normalize("Đặt tour có cần đăng nhập không?"))?.links.some(({ href }) => href === "/account/login"));
+});

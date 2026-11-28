@@ -20,16 +20,7 @@
   color: var(--foreground);
 }
 
-.widget[data-inline] {
-  position: relative;
-  inset: auto;
-  z-index: auto;
-  width: min(100%, var(--ui-customer-width));
-  margin: 0 auto;
-  padding: .5rem var(--chat-right) 1.25rem var(--chat-left);
-}
-
-.widget:not([data-inline]):has(.panel) { z-index: 51; }
+.widget:has(.panel) { z-index: 51; }
 
 .launcher,
 .composer button {
@@ -265,13 +256,13 @@
 @media (max-width: 640px) {
   .widget { --chat-inset: .55rem; }
   /* Anchor to viewport units so wider page content cannot move the launcher off-screen. */
-  .widget:not([data-inline]) {
+  .widget {
     inset: calc(100dvh - var(--chat-bottom)) auto auto var(--chat-left);
     width: calc(100vw - var(--chat-left) - var(--chat-right));
     transform: translateY(-100%);
     pointer-events: none;
   }
-  .widget:not([data-inline]) > * { pointer-events: auto; }
+  .widget > * { pointer-events: auto; }
   .launcher { width: 3.25rem; height: 3.25rem; }
   .panel { height: min(38rem, calc(100dvh - 4.5rem - var(--chat-bottom) - env(safe-area-inset-top))); }
   .header { padding-inline: .55rem; }

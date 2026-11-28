@@ -4,11 +4,6 @@
   --paper: #fffaf2;
   padding-block: clamp(1.3rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 4rem);
   color: var(--text-primary);
-  background:
-    linear-gradient(#fbf5ec66, #fbf5ec66),
-    url("/landscape-left.webp") left 56% / min(20vw, 18rem) auto no-repeat,
-    url("/landscape-right.webp") right bottom / min(33vw, 29rem) auto no-repeat,
-    radial-gradient(ellipse at center, #fffcf6 25%, #f9f1e4);
 }
 
 .content { display: grid; gap: clamp(1.65rem, 3vw, 2.65rem); }
@@ -179,7 +174,6 @@
   .story, .principles, .services { grid-template-columns: minmax(0, 1fr); }
   .storyCopy { padding-block: .2rem .65rem; }
   .storyPhoto { height: auto; min-height: 0; aspect-ratio: 2.1; }
-  .page { background-size: auto, 32vw auto, 48vw auto, auto; }
   .services { gap: 1rem; }
   .servicePhoto { aspect-ratio: 2.15; }
 }

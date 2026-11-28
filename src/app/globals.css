@@ -126,8 +126,9 @@ img[data-loading-image-error] + .arttravel-loading-image-fallback {
 }
 
 :root {
-  --font-body: "Be Vietnam Pro", "Segoe UI", sans-serif;
   --font-heading: "Literata Variable", Georgia, serif;
+  --font-body: var(--font-heading);
+  --font-button: "Be Vietnam Pro", "Segoe UI", sans-serif;
   --type-customer-h1-size: clamp(1.75rem, calc(1.4rem + 1.2vw), 2.25rem);
   --type-customer-h2-size: clamp(1.375rem, calc(1.2rem + 0.45vw), 1.5rem);
   --type-customer-h3-size: clamp(1.125rem, calc(1rem + 0.4vw), 1.25rem);
@@ -275,6 +276,7 @@ body {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
   --font-display: var(--font-heading);
   --color-zinc-50: var(--neutral-50);
   --color-zinc-100: var(--neutral-100);
@@ -519,7 +521,7 @@ body {
 
 .tour-admin-item h3 {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -816,7 +818,7 @@ body {
 .tour-price-amount {
   margin-left: 8px;
   color: var(--tour-wine);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0;
@@ -859,7 +861,7 @@ body {
 .tour-home-index {
   grid-row: span 2;
   color: var(--tour-gold);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-body);
   font-size: 16px;
 }
 
@@ -1094,7 +1096,7 @@ body {
 .tour-section-title h3,
 .tour-departure-heading h3,
 .booking-confirmation h2 {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-heading);
   letter-spacing: -0.025em;
 }
 
@@ -2657,7 +2659,7 @@ textarea.ui-field { min-height: 6rem; resize: vertical; }
 :where(.tour-page, .internal-app) a.ui-button {
   min-height: var(--ui-control-height);
   border-radius: 999px;
-  font-family: var(--font-body);
+  font-family: var(--font-button);
   font-weight: 600;
 }
 
@@ -2684,9 +2686,13 @@ textarea.ui-field { min-height: 6rem; resize: vertical; }
   gap: 0.5rem;
   padding: 0.625rem 1.125rem;
   border-radius: 999px;
-  font-family: var(--font-body);
+  font-family: var(--font-button);
   font-weight: 600;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+:is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) {
+  font-family: var(--font-button);
 }
 
 .ui-button-sm {

@@ -1,11 +1,15 @@
 ﻿.internal-admin-dashboard {
   --dashboard-border: color-mix(in srgb, var(--accent-bronze) 49%, var(--border-default));
   --dashboard-tint: color-mix(in srgb, var(--accent-bronze) 16%, var(--surface-page));
-  font-family: var(--dashboard-font), Inter, var(--font-body);
+  font-family: var(--font-body);
 }
 
-.internal-admin-dashboard :is(.ui-table, .ui-field, .ui-button) {
+.internal-admin-dashboard :is(.ui-table, .ui-field) {
   font-family: inherit;
+}
+
+.internal-admin-dashboard .ui-button {
+  font-family: var(--dashboard-font), Inter, var(--font-button);
 }
 
 .internal-admin-dashboard .internal-summary-heading {

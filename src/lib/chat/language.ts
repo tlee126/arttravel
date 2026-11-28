@@ -34,9 +34,44 @@ export function matchesTourRegion(destination: string, region: TourRegion) {
     regionDestinations[region].some((place) => includesPhrase(text, place));
 }
 
+export const tourThemeLabels = { beach: "biển", mountain: "núi", temple: "chùa và điểm hành hương" } as const;
+export type TourTheme = keyof typeof tourThemeLabels;
+
+function isTourTheme(value: unknown): value is TourTheme {
+  return value === "beach" || value === "mountain" || value === "temple";
+}
+
+export function tourThemesIn(text: string): TourTheme[] {
+  const themes: TourTheme[] = [];
+  if (/\b(bien|bai tam|hai dao|dao bien)\b/.test(text.replace(/\b(dien bien|bien gioi)\b/g, ""))) themes.push("beach");
+  if (/\b(nui|leo nui|doi nui|cao nguyen|trekking)\b/.test(text)) themes.push("mountain");
+  if (/\b(chua|hanh huong|tam linh|le phat|vieng den)\b/.test(text)) themes.push("temple");
+  return themes;
+}
+
+const themePlaces: Record<TourTheme, string[]> = {
+  beach: ["ha long", "cat ba", "co to", "lang co", "my khe", "cua dai", "an bang", "ly son", "quy nhon", "nha trang", "phan thiet", "mui ne", "vung tau", "ho tram", "con dao", "phu quoc"],
+  mountain: ["sa pa", "fansipan", "phan xi pang", "mu cang chai", "ha giang", "dong van", "ma pi leng", "moc chau", "mai chau", "da lat", "langbiang", "tay nguyen", "ba na"],
+  temple: ["chua huong", "bai dinh", "yen tu", "tam chuc", "linh ung", "thien mu", "thien vien truc lam", "ba den", "ba chua xu"],
+};
+
+export function matchesTourTheme(tour: { ten_tour: string; diem_den: string; lich_trinh_tom_tat?: string | null }, theme: TourTheme) {
+  const text = normalize([tour.ten_tour, tour.diem_den, tour.lich_trinh_tom_tat].filter(Boolean).join(" "));
+  if (themePlaces[theme].some((place) => includesPhrase(text, place))) return true;
+  if (theme === "beach") return /\b(tam bien|bai bien|bo bien|bai tam|bai cat|dao phu quoc|bien dao)\b/.test(text);
+  if (theme === "mountain") return /\b(leo nui|doi nui|dinh nui|cao nguyen|trekking|vuot deo)\b/.test(text);
+  return /\b(chua(?! co\b| den\b| bao\b| nhan\b| bao gom\b| tung\b)|hanh huong|tam linh|thien vien|le phat)\b/.test(text);
+}
+
+export function fitsTourBudget(price: number, budget: number, exclusive = false) {
+  return Number.isFinite(price) && (exclusive ? price < budget : price <= budget);
+}
+
 export type ChatContext = {
   tourId?: string;
   region?: TourRegion;
+  themes?: TourTheme[];
+  budgetExclusive?: boolean;
   destination?: string;
   packageId?: string;
   serviceType?: ServiceType;
@@ -100,6 +135,7 @@ const eventTypes = [
 
 export function recognize(text: string, context: ChatContext) {
   const regions = tourRegionsIn(text);
+  const themes = tourThemesIn(text);
   const eventType = eventTypes.find(([pattern]) => pattern.test(text))?.[1];
   const hasGroup = /\b(tour doan|tour rieng|du lich doan|tour cong ty|company trip|du lich doanh nghiep|du lich hoc duong|team building|teambuilding)\b/.test(text);
   const hasEvent = Boolean(eventType) || /\b(su kien|event)\b/.test(text);
@@ -114,8 +150,8 @@ export function recognize(text: string, context: ChatContext) {
     || Boolean((context.tourId || context.packageId) && /^(bao nhieu|bn)$/.test(text));
   const detail = /\b(bao gom|bao tron|gom gi|thanh phan|hang muc|dieu kien|chi tiet|lich trinh|dich vu)\b/.test(text) || Boolean(tourDetailTopic(text));
   const schedule = /\b(lich|khoi hanh|chuyen|cuoi tuan|hom nay|ngay mai|tuan nay|tuan sau|thang nay|thang sau|con cho|het cho)\b/.test(text);
-  const isPackage = serviceType || /\bgoi\b/.test(text) || ((context.serviceType || context.pending === "service") && !context.tourId && !regions.length && !/\btour\b/.test(text));
-  const info = { regions, eventType, serviceType, age, guests, price, detail, schedule };
+  const isPackage = serviceType || /\bgoi\b/.test(text) || ((context.serviceType || context.pending === "service") && !context.tourId && !regions.length && !themes.length && !/\btour\b/.test(text));
+  const info = { regions, themes, eventType, serviceType, age, guests, price, detail, schedule };
 
   if (serviceType && /\bbao gia\b/.test(text) && !/\b(cua toi|cua minh|da gui|xem|tra cuu|khach khac)\b/.test(text)) return { ...info, intent: "REQUEST_GUIDE" } as const;
   if (/\b(booking|khach khac|nguoi khac|ma don|bao gia|thanh toan|hoan tien|giao dich|tai khoan|dang ky|dang nhap|dang xuat|quen mat khau|kiem tra don)\b/.test(text)
@@ -136,7 +172,7 @@ export function recognize(text: string, context: ChatContext) {
   if (detail && /\btour\b/.test(text)) return { ...info, intent: "TOUR_DETAIL" } as const;
   if (/\b(so sanh tour|so sanh chuyen di)|^so sanh\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
   if (/\b(diem den|di dau|tour di|tour o)\b/.test(text)) return { ...info, intent: "SEARCH_DESTINATION" } as const;
-  if (regions.length || /\b(tour|du lich|chuyen di|lich di)\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
+  if (regions.length || themes.length || /\b(tour|du lich|chuyen di|lich di)\b/.test(text)) return { ...info, intent: "SEARCH_TOUR" } as const;
   if (/\b(xin chao|chao|hello|hi|alo)\b/.test(text)) return { ...info, intent: "GREETING" } as const;
   return { ...info, intent: "UNKNOWN" } as const;
 }
@@ -173,7 +209,7 @@ export function readDates(raw: string, text: string, now: Date) {
   }
 
   if (/\bhom nay\b/.test(text)) return { start: today, end: today };
-  if (/\b(ngay mai|mai)\b/.test(text)) {
+  if (/\bngay mai\b/.test(text) || /^(?:(?:ngay|di|con) )?mai$/.test(text)) {
     const tomorrow = dayOffset(today, 1);
     return { start: tomorrow, end: tomorrow };
   }
@@ -248,6 +284,8 @@ export function sanitizeContext(value: unknown): ChatContext {
   return {
     tourId: uuid("tourId"),
     region: isTourRegion(input.region) ? input.region : undefined,
+    themes: Array.isArray(input.themes) ? [...new Set(input.themes.slice(0, 3).filter(isTourTheme))] : undefined,
+    budgetExclusive: input.budgetExclusive === true,
     packageId: uuid("packageId"),
     departureId: uuid("departureId"),
     destination: typeof input.destination === "string" ? cleanSearch(input.destination) || undefined : undefined,

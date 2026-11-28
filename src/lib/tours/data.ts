@@ -22,7 +22,8 @@ export type PublicTourDetails = {
   prices: TourPriceRule[];
 };
 
-type PublicTourCardRow = Pick<Tour, "ma_tour" | "ten_tour" | "diem_den" | "thoi_luong" | "anh_dai_dien">;
+type PublicTourCardRow = Pick<Tour, "ma_tour" | "ten_tour" | "diem_den" | "thoi_luong" | "anh_dai_dien"> &
+  Partial<Pick<Tour, "lich_trinh_tom_tat">>;
 
 type PublicTourDepartureRow = Pick<
   Departure,
@@ -79,6 +80,7 @@ export async function getPublicTours(
     page?: number;
     includeTotal?: boolean;
     catalogOnly?: boolean;
+    includeItinerary?: boolean;
   } = {},
   client?: Awaited<ReturnType<typeof createClient>>,
 ) {
@@ -160,8 +162,10 @@ export async function getPublicTours(
   const createTourRequest = () => {
     let request = supabase
       .from("chuong_trinh_tour")
-      .select(
-        "ma_tour,ten_tour,diem_den,thoi_luong,anh_dai_dien",
+      .select<string, PublicTourCardRow>(
+        options.includeItinerary
+          ? "ma_tour,ten_tour,diem_den,thoi_luong,anh_dai_dien,lich_trinh_tom_tat"
+          : "ma_tour,ten_tour,diem_den,thoi_luong,anh_dai_dien",
         includeTotal ? { count: "exact" } : undefined,
       )
       .eq("loai_hinh_kinh_doanh", TOUR_TYPE_SCHEDULED)
@@ -216,7 +220,7 @@ export async function getPublicTours(
     total = 0;
   }
 
-  const tours = (tourResult.data ?? []) as PublicTourCardRow[];
+  const tours = tourResult.data ?? [];
   const cardOffers = new Map<string, TourCardOffer>();
   const homeAdultPrices = new Map<string, TourPriceRule["don_gia"]>();
 

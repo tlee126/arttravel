@@ -151,3 +151,34 @@ test("Hướng dẫn thanh toán, loại tour và điều kiện gửi yêu cầ
   assert.ok(findFaq(normalize("Tour có lịch khác gì tour đoàn?"))?.links.some(({ href }) => href === "/requests/group-tour"));
   assert.ok(findFaq(normalize("Đặt tour có cần đăng nhập không?"))?.links.some(({ href }) => href === "/account/login"));
 });
+
+test("Tìm tour theo sở thích bằng câu tự nhiên và không nhầm Điện Biên với biển", async () => {
+  const { matchesTourTheme } = await import("../src/lib/chat/language.ts");
+  for (const [question, expected] of [
+    ["Tôi muốn đi biển", ["beach"]],
+    ["Tôi muốn đi núi", ["mountain"]],
+    ["Tôi muốn đi chùa", ["temple"]],
+    ["Núi hay biển?", ["beach", "mountain"]],
+    ["Tour Điện Biên", []],
+  ]) {
+    assert.deepEqual(recognize(normalize(question), {}).themes, expected);
+  }
+  assert.equal(matchesTourTheme({ ten_tour: "Tour Đà Nẵng", diem_den: "Đà Nẵng", lich_trinh_tom_tat: "Viếng chùa Linh Ứng" }, "temple"), true);
+  assert.equal(matchesTourTheme({ ten_tour: "Điện Biên", diem_den: "Điện Biên" }, "beach"), false);
+  assert.equal(matchesTourTheme({ ten_tour: "Tour tham quan", diem_den: "Hà Nội", lich_trinh_tom_tat: "Lịch trình chưa có thông tin" }, "temple"), false);
+  assert.deepEqual(sanitizeContext({ themes: ["beach", "invalid", "beach"] }).themes, ["beach"]);
+});
+
+test("Lịch cuối tuần và mốc giá dưới 3 triệu", async () => {
+  const { fitsTourBudget } = await import("../src/lib/chat/language.ts");
+  const now = new Date("2026-11-27T08:00:00Z");
+  const question = "Có tour đi cuối tuần không?";
+  assert.equal(recognize(normalize(question), {}).intent, "DEPARTURE_LOOKUP");
+  assert.deepEqual(readDates(question, normalize(question), now), { start: "2026-11-28", end: "2026-11-29" });
+  assert.equal(readDates("Tour Mai Châu", "tour mai chau", now), undefined);
+  const budget = readBudget("Tour nào dưới 3 triệu?");
+  assert.equal(budget, 3_000_000);
+  assert.equal(fitsTourBudget(2_999_999, budget, true), true);
+  assert.equal(fitsTourBudget(3_000_000, budget, true), false);
+  assert.equal(fitsTourBudget(3_000_000, budget), true);
+});

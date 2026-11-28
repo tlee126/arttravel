@@ -154,7 +154,7 @@ export function CustomerChat() {
             <div role="log" aria-label="Tin nhắn" aria-live="polite" className={styles.messages}>
               <div className={styles.greeting}>
                 <Icon name="chat" size="lg" />
-                <p>Chào bạn! Mình có thể giúp tìm tour theo miền, tra lịch và giá, hoặc tư vấn Tour đoàn và Sự kiện.</p>
+                <p>Chào bạn! Bạn có thể nhắn “đi biển cuối tuần” hoặc “tour dưới 3 triệu”. Mình cũng có thể tư vấn Tour đoàn và Sự kiện.</p>
               </div>
               {messages.map((message) => (
                 <div className={styles[message.from]} key={message.id} data-error={message.error || undefined}>

@@ -3,8 +3,8 @@ import { createPublicClient } from "../supabase/server";
 import { getPublicTourAvailability, getPublicTourDetails, getPublicTours, isAdultPriceRule } from "../tours/data";
 import { effectivePriceRules, formatTourDateTime, formatVnd } from "../tours/domain";
 import { getPublicServicePackage, getPublicServicePackages } from "../services/data";
-import { includesPhrase, matchesPublishedAge, matchTourPlaces, matchesTourRegion, normalize, readBudget, readDates, recognize, tourDetailTopic, tourRegionLabels, vietnamDay, type ChatContext, type ChatLink, type ChatReply } from "./language";
-import { findFaq } from "./faq";
+import { fitsTourBudget, includesPhrase, matchesPublishedAge, matchTourPlaces, matchesTourRegion, matchesTourTheme, normalize, readBudget, readDates, recognize, tourDetailTopic, tourRegionLabels, tourThemeLabels, vietnamDay, type ChatContext, type ChatLink, type ChatReply } from "./language";
+import { chatContact, findFaq } from "./faq";
 
 const tourIndex: ChatLink = { href: "/tours", label: "Xem danh mục tour" };
 const serviceIndex: ChatLink = { href: "/services", label: "Xem danh mục dịch vụ" };
@@ -12,6 +12,12 @@ const optionsLimit = 5;
 
 function reply(context: ChatContext, text: string, links?: ChatLink[]): ChatReply {
   return { context, text, links };
+}
+
+function referToSources(context: ChatContext, links: ChatLink[] = [tourIndex, serviceIndex]) {
+  return reply(context,
+    "Mình chưa có thông tin đáng tin cậy cho câu này. Bạn có thể xem thông tin ArtTravel công bố ở các mục bên dưới hoặc liên hệ ArtTravel để được giải đáp cụ thể.",
+    [...links, chatContact]);
 }
 
 function guide(text: string, context: ChatContext): ChatReply {
@@ -50,6 +56,12 @@ export async function answerChat(raw: string, previous: ChatContext, now = new D
   let query = recognize(text, previous);
   const context = { ...previous };
   if (!text) return reply(context, "Bạn muốn tìm tour, hỏi về một gói dịch vụ hay cần hướng dẫn dùng website?");
+  if (/\b(gia|ve|bao nhieu)\b/.test(text) && /\b(may bay|tau hoa|xe khach)\b/.test(text) && !/\btour\b/.test(text)) {
+    return reply(context, "Giá vé mua riêng có thể thay đổi theo hãng, chuyến và độ tuổi. Bạn nên xem bảng giá của đơn vị vận chuyển. Nếu muốn biết một tour ArtTravel đã gồm vé hay chưa, bạn cho mình tên tour nhé.", [tourIndex, chatContact]);
+  }
+  if (/\b(thoi tiet|du bao mua|du bao bao|nhiet do)\b/.test(text)) {
+    return reply(context, "Mình chưa có dự báo thời tiết cập nhật. Bạn nên xem dự báo ở điểm đến sát ngày đi. Nếu bạn cho mình điểm đến và ngày dự kiến, mình có thể tra các lịch tour công khai.", [tourIndex]);
+  }
   const faq = findFaq(text);
   if (faq && !(context.tourId && /\b(doi|huy) tour\b/.test(text))) return reply(context, faq.text, faq.links);
   if (query.intent === "ACCOUNT_GUIDE") return guide(text, context);
@@ -66,7 +78,7 @@ export async function answerChat(raw: string, previous: ChatContext, now = new D
   const budget = readBudget(raw);
   const choice = selectChoice(text, context.choices);
   const departureChoice = selectChoice(text, context.departureChoices);
-  if ((choice || query.intent === "UNKNOWN") && context.tourFollowUp) query = { ...query, intent: context.tourFollowUp };
+  if (choice && context.tourFollowUp) query = { ...query, intent: context.tourFollowUp };
   if (departureChoice) query = { ...query, intent: "DEPARTURE_LOOKUP" };
   const serviceIntent = query.intent === "REQUEST_GUIDE" || query.intent === "TOUR_PACKAGE" || query.intent === "EVENT_PACKAGE" || query.intent === "PACKAGE_DETAIL";
   const tourIntent = query.intent === "SEARCH_TOUR" || query.intent === "SEARCH_DESTINATION" || query.intent === "DEPARTURE_LOOKUP" || query.intent === "TOUR_DETAIL" || query.intent === "CHILD_PRICE" || query.intent === "PRICE_LOOKUP" || query.intent === "BOOKING_GUIDE";
@@ -74,7 +86,7 @@ export async function answerChat(raw: string, previous: ChatContext, now = new D
   if (query.intent === "REQUEST_GUIDE" && !query.serviceType && !context.serviceType) {
     return reply({ ...context, pending: "request" }, "Bạn muốn gửi yêu cầu Tour đoàn hay Sự kiện?", [requestLink({ serviceType: "TOUR_DOAN" }), requestLink({ serviceType: "SU_KIEN" })]);
   }
-  if (serviceIntent || (!tourIntent && (context.serviceType || context.pending === "service") && (choice || query.guests || dates || budget || query.intent === "UNKNOWN"))) {
+  if (serviceIntent || (!tourIntent && (context.serviceType || context.pending === "service") && (choice || query.guests || dates || budget))) {
     const switched = query.serviceType && query.serviceType !== context.serviceType;
     const serviceContext = switched || context.tourId ? { pending: context.pending } as ChatContext : context;
     if (query.eventType && query.eventType !== serviceContext.eventType) delete serviceContext.packageId;
@@ -96,11 +108,12 @@ export async function answerChat(raw: string, previous: ChatContext, now = new D
       delete tourContext.departureChoices;
     }
     Object.assign(tourContext, dates, { budget: budget ?? tourContext.budget, age: query.age ?? tourContext.age });
+    if (budget !== undefined) tourContext.budgetExclusive = /\b(duoi|thap hon|nho hon)\b/.test(text);
     if (choice) Object.assign(tourContext, { tourId: choice, departureId: undefined });
     if (departureChoice) tourContext.departureId = departureChoice;
     return tourAnswer(text, query, tourContext, now, Boolean(choice || dates || budget), Boolean(dates || budget), Boolean(departureChoice));
   }
-  return reply(context, "Bạn có thể cho mình biết điểm đến hoặc dịch vụ bạn đang quan tâm không?", [tourIndex, serviceIndex]);
+  return referToSources(context);
 }
 
 type Query = ReturnType<typeof recognize>;
@@ -110,17 +123,21 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
   if (query.regions.length > 1) {
     return reply(context, "Bạn muốn xem miền nào trước? Hãy nhắn miền Bắc, miền Trung hoặc miền Nam.", [tourIndex]);
   }
+  const requestedThemes = query.themes;
   const client = createPublicClient();
-  const catalog = await getPublicTours({}, { catalogOnly: true, limit: 200 }, client);
+  const catalog = await getPublicTours({}, {
+    catalogOnly: true, limit: 200, includeItinerary: Boolean(requestedThemes.length || context.themes?.length),
+  }, client);
   if (catalog.error) return { ...reply(context, catalog.error, [tourIndex]), error: true };
   const tours = catalog.tours;
-  if (region) {
+  if (region || requestedThemes.length) {
     delete context.tourId;
     delete context.departureId;
     delete context.departureChoices;
     delete context.destination;
     delete context.choices;
-    context.region = region;
+    if (region) context.region = region;
+    if (requestedThemes.length) context.themes = requestedThemes;
   }
   const named = findNamed(tours, text, (tour) => tour.ten_tour);
   const { matching, routeOptions, asksOrigin } = matchTourPlaces(tours, text);
@@ -136,39 +153,57 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
   const destination = compare ? undefined : matching.sort((a, b) => b.diem_den.length - a.diem_den.length)[0]?.diem_den;
   const newDestination = destination && normalize(destination) !== normalize(context.destination ?? "");
   const allTours = !destination && !named && /\b(tat ca tour|cac tour|tour nao dang mo ban)\b/.test(text);
-  if (newDestination || allTours || compare || routeSearch || (named && named.ma_tour !== context.tourId)) {
+  const broadSearch = !destination && !named && /\btour nao\b/.test(text) && (criteriaChanged || query.schedule);
+  if (newDestination || allTours || broadSearch || compare || routeSearch || (named && named.ma_tour !== context.tourId)) {
     delete context.tourId;
     delete context.departureId;
     delete context.departureChoices;
     delete context.destination;
     delete context.choices;
-    if (!region) delete context.region;
+    if (!broadSearch || allTours) {
+      if (!region) delete context.region;
+      if (!requestedThemes.length) delete context.themes;
+    }
   }
   if (destination) context.destination = destination;
   if (named && !compare) context.tourId = named.ma_tour;
 
   const unmatchedDestination = !named && !destination && /^(?:co |tim |tu van |co nhung )?(?:tour|chuyen di) (?:di |o |den )?(?!nao\b|gi\b|dang\b|sap\b|co\b|mo\b|ghep\b|duoi\b|tam\b|thang\b|cuoi\b|hom\b|ngay\b|cho\b)[a-z]/.test(text);
-  if (!region && !compare && !routeSearch && unmatchedDestination && (query.intent === "SEARCH_TOUR" || query.intent === "SEARCH_DESTINATION")) {
+  if (!region && !requestedThemes.length && !criteriaChanged && !compare && !routeSearch && unmatchedDestination && (query.intent === "SEARCH_TOUR" || query.intent === "SEARCH_DESTINATION")) {
     return reply({ pending: "tour" }, "Mình chưa tìm được tour cho điểm đến bạn nêu. Bạn có thể nhập lại tên điểm đến hoặc xem danh mục tour công khai.", [tourIndex]);
   }
   if (query.intent === "UNKNOWN" && !named && !destination && !explicitSelection && !compare && !routeSearch) {
-    return reply(context, context.tourId
-      ? "Bạn muốn xem lịch khởi hành, giá theo nhóm khách hay những dịch vụ tour bao gồm?"
-      : "Bạn muốn tìm tour ở điểm đến nào, hay cần tư vấn Tour đoàn hoặc Sự kiện?", [tourIndex, serviceIndex]);
+    const links: ChatLink[] = context.tourId
+      ? [{ href: `/tours/${context.tourId}`, label: "Xem chi tiết tour đang hỏi" }]
+      : context.packageId ? [{ href: `/services/${context.packageId}`, label: "Xem chi tiết gói dịch vụ" }] : [tourIndex, serviceIndex];
+    return referToSources(context, links);
+  }
+  if (context.tourFollowUp && (named || destination) && (query.intent === "UNKNOWN" || query.intent === "SEARCH_TOUR" || query.intent === "SEARCH_DESTINATION")) {
+    query = { ...query, intent: context.tourFollowUp };
   }
 
   const contextual = query.intent === "CHILD_PRICE" || query.intent === "PRICE_LOOKUP" || query.intent === "TOUR_DETAIL" || query.intent === "BOOKING_GUIDE";
   const candidates = routeSearch ? routeOptions : compare ? matching : tours.filter((tour) => context.tourId
     ? tour.ma_tour === context.tourId
     : context.destination ? normalize(tour.diem_den) === normalize(context.destination)
-      : context.region ? matchesTourRegion(tour.diem_den, context.region)
-        : !context.choices?.length || context.choices.includes(tour.ma_tour));
-  const regionLabel = context.region && !context.destination && !context.tourId ? tourRegionLabels[context.region] : undefined;
+      : (!context.region || matchesTourRegion(tour.diem_den, context.region))
+        && (!context.themes?.length || context.themes.some((theme) => matchesTourTheme(tour, theme)))
+        && (criteriaChanged || context.region || context.themes?.length || !context.choices?.length || context.choices.includes(tour.ma_tour)));
+  const browsing = !context.destination && !context.tourId;
+  const regionLabel = browsing && context.region ? tourRegionLabels[context.region] : undefined;
+  const themeLabel = browsing && context.themes?.length ? context.themes.map((theme) => tourThemeLabels[theme]).join(" hoặc ") : undefined;
+  const scopeLabel = [themeLabel && `theo chủ đề ${themeLabel}`, regionLabel && `ở ${regionLabel}`].filter(Boolean).join(" ");
+  const budgetLabel = context.budget ? `${context.budgetExclusive ? "dưới" : "tối đa"} ${formatVnd(context.budget)}/người lớn` : undefined;
   if (!candidates.length) return reply({ ...context, tourId: undefined, departureId: undefined, pending: "tour" },
-    regionLabel ? `Mình chưa thấy tour công khai ở ${regionLabel}. Bạn muốn xem miền khác không?` : "Mình chưa tìm thấy tour công khai phù hợp. Bạn muốn thử một điểm đến khác không?", [tourIndex]);
+    scopeLabel ? `Mình chưa thấy tour công khai ${scopeLabel}. Bạn muốn đổi chủ đề hoặc điểm đến không?` : "Mình chưa tìm thấy tour công khai phù hợp. Bạn muốn thử một điểm đến khác không?", [tourIndex]);
 
   const followUp = contextual ? query.intent as ChatContext["tourFollowUp"] : undefined;
-  if (contextual && !regionLabel && !compare && !routeSearch && !context.tourId && !context.destination && !context.choices?.length && candidates.length > 1) {
+  if (query.intent === "CHILD_PRICE" && !scopeLabel && !compare && !routeSearch && browsing && !context.choices?.length) {
+    return reply({ ...context, pending: "tour", tourFollowUp: "CHILD_PRICE" },
+      "Giá trẻ em phụ thuộc vào tour, ngày khởi hành và điều kiện của từng nhóm tuổi. Bạn cho mình tên tour hoặc điểm đến, ngày đi nếu đã chọn, và tuổi của bé nhé. Bạn cũng có thể chọn lịch trên trang chi tiết tour để xem bảng giá.",
+      [tourIndex, chatContact]);
+  }
+  if (contextual && !scopeLabel && !compare && !routeSearch && !context.tourId && !context.destination && !context.choices?.length && candidates.length > 1) {
     return reply({ ...context, pending: "tour", tourFollowUp: followUp }, query.intent === "BOOKING_GUIDE"
       ? "Để đặt tour, bạn chọn tour và lịch khởi hành, đăng nhập hoặc hoàn thiện hồ sơ, rồi kiểm tra và gửi form. Bạn muốn đặt tour nào?"
       : "Bạn muốn hỏi về tour hoặc điểm đến nào? Hãy cho mình tên tour để tra đúng thông tin.", [tourIndex]);
@@ -187,7 +222,7 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
       const applicable = effectivePriceRules(general, rules.filter((rule) => rule.ma_lich_khoi_hanh === departure.ma_lich_khoi_hanh));
       const adult = applicable.find(isAdultPriceRule);
       return { departure, applicable, adult };
-    }).filter(({ applicable, adult }) => applicable.length && (!context.budget || (adult && Number(adult.don_gia) <= context.budget)));
+    }).filter(({ applicable, adult }) => applicable.length && (!context.budget || (adult && fitsTourBudget(Number(adult.don_gia), context.budget, context.budgetExclusive))));
     return { tour, offers };
   });
 
@@ -212,7 +247,7 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
           offers[0]?.adult && `${formatVnd(offers[0].adult.don_gia)}/người lớn`].filter(Boolean).join(" · "),
       })));
   }
-  if (!selected || regionLabel) {
+  if (!selected || scopeLabel) {
     const asksCheapest = /\b(re nhat|gia thap nhat|gia re nhat)\b/.test(text);
     const matchingTours = asksCheapest
       ? byTour.map(({ tour, offers }) => ({
@@ -222,12 +257,12 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
         .sort((a, b) => Number(a.offers[0].adult?.don_gia) - Number(b.offers[0].adult?.don_gia))
       : byTour.filter(({ offers }) => offers.length);
     const matches = matchingTours.slice(0, optionsLimit);
-    const needsOpenSchedule = Boolean(context.start || context.budget || query.intent === "DEPARTURE_LOOKUP" || contextual);
-    const canShowCatalog = !asksCheapest && (regionLabel ? !needsOpenSchedule : contextual);
+    const needsOpenSchedule = Boolean(context.start || context.budget || query.intent === "DEPARTURE_LOOKUP" || asksCheapest);
+    const canShowCatalog = !needsOpenSchedule && (scopeLabel ? !contextual : contextual);
     const list = matches.length || !canShowCatalog ? matches : byTour.slice(0, optionsLimit);
-    if (!list.length) return reply(context, `Mình chưa thấy lịch mở bán phù hợp${regionLabel ? ` ở ${regionLabel}` : ""}${context.budget ? ` với ngân sách ${formatVnd(context.budget)}/người lớn` : ""}. Bạn có thể thử ngày hoặc ngân sách khác.`, [tourIndex]);
+    if (!list.length) return reply(context, `Mình chưa thấy lịch mở bán phù hợp${scopeLabel ? ` ${scopeLabel}` : ""}${budgetLabel ? ` với mức giá ${budgetLabel}` : ""}. Bạn có thể thử ngày hoặc ngân sách khác.`, [tourIndex]);
     return reply({ ...context, choices: list.map(({ tour }) => tour.ma_tour), pending: "tour", tourFollowUp: followUp },
-      `Mình tìm được các tour sau${regionLabel ? ` ở ${regionLabel}` : ""}${context.budget ? ` trong ngân sách ${formatVnd(context.budget)}/người lớn` : ""}${asksCheapest ? ", xếp theo giá người lớn từ thấp đến cao" : ""}. Bạn có thể chọn số thứ tự để xem thêm.`,
+      `Mình tìm được các tour sau${scopeLabel ? ` ${scopeLabel}` : ""}${budgetLabel ? ` có giá ${budgetLabel}` : ""}${asksCheapest ? ", xếp theo giá người lớn từ thấp đến cao" : ""}. Bạn có thể chọn số thứ tự để xem thêm.`,
       list.map(({ tour, offers }, index) => ({
         href: `/tours/${tour.ma_tour}`,
         label: `${index + 1}. ${tour.ten_tour}`,
@@ -255,11 +290,15 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
       (topic === "itinerary" || topic === "amenities") && details.lich_trinh_tom_tat && `Lịch trình: ${details.lich_trinh_tom_tat}`,
     ].filter(Boolean).join("\n\n");
     if (topic === "amenities" && facts) return reply(context, `Đây là thông tin tour đang công bố. Nếu chi tiết bạn hỏi chưa được ghi rõ, hãy xác nhận với ArtTravel trước khi đặt.\n\n${facts}`, [link]);
-    return reply(context, facts || "Trang chi tiết tour có thông tin để bạn đối chiếu trước khi đặt.", [link]);
+    return facts ? reply(context, facts, [link]) : referToSources(context, [link]);
   }
 
   if (!offers.length) {
     delete context.departureId;
+    if (query.intent === "CHILD_PRICE" || query.intent === "PRICE_LOOKUP") {
+      return reply(context, "Mình chưa thấy bảng giá công khai cho lịch phù hợp. Bạn có thể xem các lịch trên trang tour hoặc liên hệ ArtTravel để hỏi mức giá áp dụng.",
+        [{ href: `${link.href}#lich-khoi-hanh`, label: "Xem lịch khởi hành và bảng giá" }, chatContact]);
+    }
     return reply(context, `Mình chưa tìm thấy lịch mở bán có giá áp dụng cho ${tour.ten_tour}${context.start || context.budget ? " theo tiêu chí này" : ""}. Bạn có thể hỏi ngày hoặc ngân sách khác.`, [link]);
   }
   const pinned = offers.find(({ departure }) => departure.ma_lich_khoi_hanh === context.departureId);
@@ -273,27 +312,33 @@ async function tourAnswer(text: string, query: Query, context: ChatContext, now:
 
   if (query.intent === "CHILD_PRICE" || query.intent === "PRICE_LOOKUP") {
     context.departureId = current.departure.ma_lich_khoi_hanh;
-    const children = current.applicable.filter((rule) => /\b(tre|em be|child|infant|baby)\b/.test(normalize(rule.nhom_khach)));
+    const children = current.applicable.filter((rule) => /\b(tre|em be|child(?:ren)?|infant|baby)\b/.test(normalize(rule.nhom_khach)));
     const asksAdult = /\b(nguoi lon|adult)\b/.test(text);
-    const rules = query.intent === "CHILD_PRICE" && !asksAdult ? children
-      : asksAdult && query.intent !== "CHILD_PRICE" ? current.applicable.filter(isAdultPriceRule) : current.applicable;
-    const age = query.intent === "CHILD_PRICE" ? context.age : undefined;
-    const ageMatches = age === undefined ? [] : current.applicable.filter((rule) => matchesPublishedAge(rule.dieu_kien_ap_dung, age));
-    const relevant = ageMatches.length === 1 && !asksAdult ? ageMatches : rules;
-    const amounts = relevant.map((rule) => `• ${rule.nhom_khach.replaceAll("_", " ")}: ${formatVnd(rule.don_gia)}${rule.dieu_kien_ap_dung ? ` — ${rule.dieu_kien_ap_dung}` : ""}`);
-    const ageNote = age === undefined || !amounts.length ? "" : ageMatches.length === 1
-      ? `\nBé ${age} tuổi nằm trong độ tuổi ghi cho nhóm ${ageMatches[0].nhom_khach.replaceAll("_", " ")}. Bạn hãy kiểm tra thêm các điều kiện đi kèm.`
-      : `\nMình chưa xác định được mức giá riêng cho bé ${age} tuổi từ điều kiện hiện có. Bạn có thể đối chiếu ở trang chi tiết.`;
-    return reply(context, amounts.length
-      ? `Giá ${tour.ten_tour} cho lịch ${keyDate}:\n${amounts.join("\n")}${ageNote}`
-      : `Mình chưa thấy quy tắc giá cho nhóm khách bạn hỏi ở lịch ${keyDate}.`, [link, bookingLink(current.departure.ma_lich_khoi_hanh, "Mở form đặt tour")]);
+    const childPricing = query.intent === "CHILD_PRICE";
+    const age = childPricing ? context.age : undefined;
+    const ageMatches = age === undefined ? [] : children.filter((rule) => matchesPublishedAge(rule.dieu_kien_ap_dung, age));
+    const childRules = ageMatches.length === 1 ? ageMatches : children;
+    const adultRules = (asksAdult || !childPricing) ? current.applicable.filter(isAdultPriceRule) : [];
+    const rules = childPricing ? [...adultRules, ...childRules] : asksAdult ? adultRules : current.applicable;
+    const amounts = rules.map((rule) => `• ${rule.nhom_khach.replaceAll("_", " ")}: ${formatVnd(rule.don_gia)}${rule.dieu_kien_ap_dung ? ` — ${rule.dieu_kien_ap_dung}` : ""}`);
+    const ageNote = !childPricing ? "" : !children.length
+      ? "\nMình chưa thấy giá trẻ em được công bố cho lịch này."
+      : age === undefined ? "\nBạn có thể cho mình biết tuổi của bé để đối chiếu nhóm giá."
+        : ageMatches.length === 1 ? "\nBạn hãy kiểm tra thêm các điều kiện áp dụng đi kèm."
+          : `\nMình chưa xác định được nhóm giá áp dụng cho bé ${age} tuổi. Bạn hãy đối chiếu điều kiện hoặc hỏi ArtTravel trước khi đặt.`;
+    const priceLink = { href: `${link.href}#lich-khoi-hanh`, label: "Xem lịch khởi hành và bảng giá" };
+    if (!amounts.length) return reply(context,
+      `Mình chưa thấy ${childPricing ? "giá trẻ em" : "mức giá cho nhóm khách bạn hỏi"} được công bố cho lịch ${keyDate}. Bạn có thể xem bảng giá của lịch khác hoặc liên hệ ArtTravel để xác nhận.`,
+      [priceLink, chatContact]);
+    return reply(context, `Giá công bố của ${tour.ten_tour} cho lịch ${keyDate}:\n${amounts.join("\n")}${ageNote}`,
+      childPricing ? [priceLink, chatContact] : [priceLink, bookingLink(current.departure.ma_lich_khoi_hanh, "Mở form đặt tour")]);
   }
 
   if (query.intent === "DEPARTURE_LOOKUP" || query.schedule || criteriaChanged) {
     context.departureId = offers.length === 1 ? current.departure.ma_lich_khoi_hanh : undefined;
     const displayed = offers.slice(0, optionsLimit - 1);
     context.departureChoices = displayed.map(({ departure }) => departure.ma_lich_khoi_hanh);
-    return reply(context, `${tour.ten_tour} có các lịch mở bán sau${context.budget ? ` trong ngân sách ${formatVnd(context.budget)}/người lớn` : ""}. Bạn có thể nhập số thứ tự để chọn lịch. Số chỗ còn cần được xác nhận khi xử lý yêu cầu.`,
+    return reply(context, `${tour.ten_tour} có các lịch mở bán sau${budgetLabel ? ` có giá ${budgetLabel}` : ""}. Bạn có thể nhập số thứ tự để chọn lịch. Số chỗ còn cần được xác nhận khi xử lý yêu cầu.`,
       [...displayed.map(({ departure, adult }, index) => bookingLink(departure.ma_lich_khoi_hanh, `${index + 1}. ${formatTourDateTime(departure.thoi_diem_khoi_hanh)}`, adult ? `Giá hiển thị: ${formatVnd(adult.don_gia)}/người lớn` : undefined)), link]);
   }
   return reply(context, `Mình tìm thấy ${tour.ten_tour}. Lịch mở bán gần nhất là ${keyDate}${current.adult ? `, giá hiển thị ${formatVnd(current.adult.don_gia)}/người lớn` : ""}. Bạn muốn xem thêm giá trẻ em, lịch khác hay dịch vụ bao gồm?`, [link]);

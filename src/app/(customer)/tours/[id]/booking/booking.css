@@ -1,0 +1,399 @@
+﻿.customer-layout > .tour-booking-page {
+  width: min(72rem, calc(100% - 2 * var(--ui-gutter)));
+  padding-block: 1.5rem clamp(3rem, 7vw, 7rem);
+}
+
+.tour-booking-page .booking-heading {
+  position: relative;
+}
+
+.tour-booking-page .booking-heading p {
+  margin: 0;
+}
+
+.tour-booking-page .booking-heading .tour-eyebrow {
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+  font-size: var(--type-customer-secondary-size);
+  font-weight: var(--type-customer-label-weight);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.tour-booking-page .booking-heading h1 {
+  margin: 0 0 0.375rem;
+}
+
+.tour-booking-page .tour-content-panel {
+  position: relative;
+  min-width: 0;
+  padding: clamp(1rem, 2.1vw, 1.625rem);
+  border: 1px solid color-mix(in srgb, var(--accent-bronze) 64%, var(--border-default));
+  border-radius: var(--radius-card);
+  background-color: color-mix(in srgb, var(--surface-panel) 79%, var(--surface-page));
+}
+
+.tour-booking-page .booking-corner {
+  position: absolute;
+  top: 0.3rem;
+  width: 2rem;
+  height: auto;
+  pointer-events: none;
+}
+
+.tour-booking-page .booking-corner-left { left: 0.3rem; }
+.tour-booking-page .booking-corner-right { right: 0.3rem; transform: scaleX(-1); }
+
+.tour-booking-page .booking-selected-departure {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.booking-departure-details,
+.booking-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tour-booking-page .booking-icon-tile {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent-bronze) 9%, var(--surface-page));
+  color: #986116;
+}
+
+.booking-departure-details > .booking-icon-tile {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.booking-departure-details > .booking-icon-tile svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.tour-booking-page .booking-departure-details p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-customer-secondary-size);
+}
+
+.tour-booking-page .booking-departure-details h2 {
+  margin-block: 0.15rem;
+}
+
+.tour-booking-page .booking-selected-departure .tour-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+}
+
+.tour-booking-page .tour-status-published {
+  background: color-mix(in srgb, var(--brand-secondary) 9%, var(--surface-page));
+  color: var(--brand-secondary);
+}
+
+.tour-booking-page .booking-form {
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+
+.booking-step-heading,
+.booking-step-heading > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.booking-step-heading {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.booking-step-heading h2 {
+  margin: 0;
+}
+
+.booking-step-badge {
+  padding: 0.2rem 0.875rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-bronze) 19%, var(--surface-page));
+  color: #543716;
+  font-size: var(--type-customer-secondary-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.booking-step-heading > :is(span, a),
+.tour-booking-page :is(.booking-price-note, .booking-submit-row p) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: var(--type-customer-secondary-size);
+}
+
+.booking-step-heading svg,
+.tour-booking-page :is(.booking-price-note, .booking-submit-row p) svg {
+  flex: 0 0 auto;
+}
+
+.booking-step-heading > a,
+.tour-booking-page .tour-field a {
+  color: var(--brand-secondary);
+  text-decoration: underline;
+}
+
+.tour-booking-page .booking-price-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.tour-booking-page .booking-price-table thead th {
+  background: color-mix(in srgb, var(--accent-bronze) 13%, var(--surface-page));
+  color: var(--text-primary);
+}
+
+.booking-price-table thead th:first-child { width: 19%; border-start-start-radius: var(--radius-control); }
+.booking-price-table thead th:nth-child(2) { width: 14%; }
+.booking-price-table thead th:nth-child(3) { width: 34%; }
+.booking-price-table thead th:nth-child(4) { width: 19%; }
+.booking-price-table thead th:last-child { width: 14%; border-start-end-radius: var(--radius-control); }
+
+.tour-booking-page .booking-price-table :is(th, td) {
+  padding: 0.75rem clamp(0.35rem, 1vw, 0.85rem);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.booking-price-table th:nth-child(4),
+.booking-price-table td[data-label="Số lượng"],
+.booking-price-table th:last-child,
+.booking-price-table td[data-label="Thành tiền"] {
+  text-align: center;
+}
+
+.tour-booking-page .booking-price-value {
+  color: var(--brand-primary);
+  font-size: var(--type-customer-body-size);
+  font-weight: 700;
+}
+
+.booking-quantity {
+  display: inline-grid;
+  width: min(100%, 9.25rem);
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-panel);
+  vertical-align: middle;
+}
+
+.tour-booking-page .booking-quantity button {
+  display: grid;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: #87561e;
+  cursor: pointer;
+}
+
+.tour-booking-page .booking-quantity button:not(:disabled):hover {
+  background: var(--surface-hover);
+}
+
+.tour-booking-page .booking-quantity .ui-field {
+  min-height: 2.75rem;
+  padding: 0 0.15rem;
+  appearance: textfield;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.booking-quantity .ui-field::-webkit-inner-spin-button,
+.booking-quantity .ui-field::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.booking-quantity .ui-field::placeholder {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.tour-booking-page .booking-price-note {
+  align-items: flex-start;
+  font-size: var(--type-customer-helper-size);
+  font-style: italic;
+}
+
+.tour-booking-page .booking-total {
+  gap: 0;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  text-align: center;
+}
+
+.tour-booking-page .booking-total div {
+  width: min(12rem, 50%);
+  min-width: 0;
+  padding-inline: 0.5rem;
+}
+
+.tour-booking-page .booking-total div + div {
+  border-inline-start: 1px solid var(--accent-bronze);
+}
+
+.tour-booking-page .booking-total dt {
+  font-size: var(--type-customer-secondary-size);
+}
+
+.tour-booking-page .booking-total dd {
+  margin-top: 0.2rem;
+  color: var(--brand-primary);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.tour-booking-page .tour-form-grid {
+  align-items: start;
+  gap: 0.8rem 1.5rem;
+}
+
+.tour-booking-page .tour-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+}
+
+.tour-booking-page .tour-field b {
+  color: var(--brand-primary);
+}
+
+.tour-booking-page .tour-field a {
+  justify-self: start;
+  font-size: var(--type-customer-secondary-size);
+}
+
+.tour-booking-page .tour-field .ui-field {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+}
+
+.booking-verification {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tour-booking-page .booking-submit-row {
+  align-items: center;
+  padding: 0;
+}
+
+.tour-booking-page .booking-submit-row .ui-actions {
+  gap: 0.75rem;
+}
+
+.customer-layout:has(> .tour-booking-page) .customer-cloud-image {
+  animation: none;
+  opacity: 0.28;
+}
+
+.customer-layout:has(> .tour-booking-page) .customer-cloud-one {
+  display: none;
+}
+
+.customer-layout:has(> .tour-booking-page) .customer-cloud-two {
+  top: 12%;
+  right: 5vw;
+  width: min(19rem, 24vw);
+}
+
+.customer-layout:has(> .tour-booking-page) .customer-landscape-image {
+  width: min(43vw, 40rem);
+  opacity: 0.46;
+}
+
+@media (64rem <= width < 90rem) {
+  .customer-layout:has(> .tour-booking-page) .customer-landscape-layer {
+    display: block;
+    background: url("/landscape-left.webp") left bottom / 43vw auto no-repeat,
+      url("/landscape-right.webp") right bottom / 43vw auto no-repeat;
+    opacity: 0.4;
+  }
+
+  .customer-layout:has(> .tour-booking-page) .customer-landscape-image { display: none; }
+}
+
+@media (min-width: 56rem) {
+  .tour-booking-page .booking-selected-departure {
+    background-image: url("/decorations/cloud-ornament-02.webp");
+    background-position: 70% center;
+    background-repeat: no-repeat;
+    background-size: min(18vw, 14rem) auto;
+  }
+}
+
+@media (width < 56rem) {
+  .booking-group > .booking-icon-tile { display: none; }
+}
+
+@media (width < 48rem) {
+  .tour-booking-page .booking-selected-departure > .tour-status {
+    margin-inline-start: 0;
+  }
+
+  .tour-booking-page .tour-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tour-booking-page .booking-price-table :is(th, td) {
+    padding-inline: 0;
+  }
+
+  .tour-booking-page .booking-price-table tbody :is(
+    td[data-label="Đơn giá"],
+    td[data-label="Điều kiện"],
+    td[data-label="Số lượng"],
+    td[data-label="Thành tiền"]
+  ) {
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  .tour-booking-page .booking-price-table tbody td[data-label="Điều kiện"] {
+    align-items: flex-start;
+  }
+
+  .tour-booking-page .booking-total div {
+    width: 50%;
+  }
+
+  .tour-booking-page .booking-submit-row .ui-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tour-booking-page .booking-submit-row .ui-button {
+    padding-inline: 0.85rem;
+    text-align: center;
+  }
+}

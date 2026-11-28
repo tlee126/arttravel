@@ -1,0 +1,77 @@
+.anchor {
+  position: relative;
+}
+
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.edge img {
+  display: block;
+  width: var(--ornament-width);
+  height: auto;
+}
+
+.peach {
+  --ornament-width: clamp(10rem, 17vw, 21rem);
+  bottom: calc(var(--ornament-width) * -0.34);
+}
+
+.peach img {
+  margin-inline-start: auto;
+  margin-inline-end: calc(var(--ornament-width) * -0.17);
+  transform: translateX(-100%) scaleX(-1);
+  transform-origin: right 86%;
+  animation: peach-sway 7s ease-in-out infinite;
+}
+
+.crane {
+  --ornament-width: clamp(6.25rem, calc(18vw - 6rem), 15rem);
+  top: calc(var(--ornament-width) * -0.53);
+}
+
+.crane img {
+  margin-inline-start: 0.5rem;
+  transform: scaleX(-1);
+  animation: crane-glide 9s ease-in-out infinite alternate;
+}
+
+@keyframes peach-sway {
+  0%, 100% { transform: rotate(-1.25deg) translateX(-100%) scaleX(-1); }
+  50% { transform: rotate(1.5deg) translateX(-100%) scaleX(-1); }
+}
+
+@keyframes crane-glide {
+  from { transform: translate(0, 5px) scaleX(-1); }
+  to { transform: translate(clamp(0.75rem, 1.25vw, 1.5rem), -6px) scaleX(-1); }
+}
+
+@media (width < 64rem) {
+  .peach {
+    --ornament-width: clamp(8rem, 16vw, 10rem);
+  }
+}
+
+@media (width < 75rem) {
+  .crane {
+    --ornament-width: clamp(4.5rem, 9vw, 6.25rem);
+    top: calc(var(--ornament-width) * -0.35);
+  }
+}
+
+@media (width < 44rem) {
+  .peach,
+  .crane {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge img {
+    animation: none;
+  }
+}

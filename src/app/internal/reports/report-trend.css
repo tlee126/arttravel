@@ -1,0 +1,221 @@
+﻿.internal-content .report-trend {
+  --trend-gold: #b17a27;
+  min-width: 0;
+  margin-top: 1.25rem;
+  padding: clamp(0.875rem, 1.6vw, 1.4rem);
+  border-color: color-mix(in srgb, var(--accent-bronze) 39%, var(--border-default));
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-page) 78%, var(--surface-subtle));
+}
+
+.report-trend-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.report-trend-heading h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.05rem + 0.65vw, 1.6rem);
+  font-weight: 720;
+  line-height: 1.25;
+}
+
+.report-trend-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.report-trend-presets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-bronze) 8%, var(--surface-page));
+}
+
+.report-trend-presets a {
+  display: grid;
+  min-height: 2rem;
+  padding-inline: clamp(0.55rem, 1vw, 1rem);
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.report-trend-presets a:hover {
+  background: var(--surface-hover);
+}
+
+.report-trend-presets a[aria-current] {
+  background: var(--brand-primary);
+  color: var(--surface-panel);
+}
+
+.report-trend-figure {
+  max-width: 86rem;
+  margin: 0.875rem auto 0;
+}
+
+.report-trend-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.report-trend-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.report-trend-plot text {
+  fill: var(--text-secondary);
+  font: 500 13px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-trend-plot :is(.report-trend-axis-title, .report-trend-month) {
+  fill: var(--text-primary);
+  font-weight: 600;
+}
+
+.report-trend-axis {
+  stroke: color-mix(in srgb, var(--text-secondary) 31%, var(--border-default));
+}
+
+.report-trend-grid {
+  stroke: color-mix(in srgb, var(--border-subtle) 85%, transparent);
+}
+
+.report-trend-bar {
+  fill: url("#report-trend-jade");
+}
+
+.report-trend-legend-bar {
+  background: var(--brand-secondary);
+}
+
+.report-trend-line,
+.report-trend-point {
+  fill: none;
+  stroke: var(--trend-gold);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.report-trend-point {
+  fill: var(--surface-page);
+}
+
+.report-trend-hit-area {
+  fill: transparent;
+}
+
+.report-trend-period:is(:hover, :focus-visible) .report-trend-hit-area {
+  fill: color-mix(in srgb, var(--accent-bronze) 7%, transparent);
+}
+
+.report-trend-tooltip {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.report-trend-period:is(:hover, :focus-visible) .report-trend-tooltip {
+  visibility: visible;
+}
+
+.report-trend-tooltip rect {
+  fill: var(--surface-page);
+  stroke: var(--border-default);
+}
+
+.report-trend-tooltip .report-trend-tooltip-date {
+  fill: var(--brand-secondary);
+  font-weight: 700;
+}
+
+.report-trend-legend,
+.report-trend-legend span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.report-trend-legend {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.125rem;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+}
+
+.report-trend-legend span { gap: 0.4rem; }
+
+.report-trend-legend-bar,
+.report-trend-legend-line {
+  display: inline-block;
+  width: 1.125rem;
+  height: 0.65rem;
+  border-radius: 0.15rem;
+}
+
+.report-trend-legend-line {
+  display: grid;
+  height: 2px;
+  place-items: center;
+  background: var(--trend-gold);
+}
+
+.report-trend-legend-line::after {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: -0.24rem;
+  border: 2px solid var(--trend-gold);
+  border-radius: 50%;
+  background: var(--surface-page);
+  content: "";
+}
+
+@media (width < 40rem) {
+  .report-trend-plot text { font-size: 19px; }
+  .report-trend-plot .report-trend-tooltip text { font-size: 15px; }
+}
+
+.report-trend-mobile-table {
+  display: none;
+}
+
+@media (width < 56rem), (width < 68rem) and (orientation: landscape) and (height < 32rem) and (pointer: coarse) {
+  .report-trend-mobile-table {
+    display: block;
+    margin-top: 0.75rem;
+  }
+
+  .report-trend-mobile-table summary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--brand-secondary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+  }
+
+  .report-trend-mobile-table li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid var(--border-subtle);
+  }
+}

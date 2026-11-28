@@ -1,0 +1,77 @@
+.banner {
+  --consultation-photo: url("/banners/group-tour-consultation-background.webp");
+  display: grid;
+  align-items: center;
+  min-height: clamp(10rem, 18vw, 19.5rem);
+  background:
+    linear-gradient(90deg, rgb(6 35 29 / 43%), transparent 56%),
+    var(--consultation-photo) right center / cover no-repeat,
+    #063d32;
+  color: #fff9f1;
+}
+
+.content {
+  width: min(84%, 90rem);
+  margin-inline: auto;
+  padding-block: 1rem;
+}
+
+.content h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2.35vw, 2.65rem);
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 2px 7px rgb(9 31 24 / 85%);
+}
+
+.cta {
+  display: inline-flex;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-block-start: 0.65rem;
+  padding-inline: clamp(0.85rem, 1.5vw, 1.35rem);
+  border-radius: 999px;
+  background: #e5ba67;
+  color: #202b29;
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 1vw, 0.95rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: #f1ca7e;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #f1ca7e;
+  outline-offset: 4px;
+}
+
+.cta svg {
+  flex: none;
+}
+
+@media (width < 44rem) {
+  .banner {
+    align-items: end;
+    min-height: clamp(9rem, 48vw, 15rem);
+    background:
+      linear-gradient(0deg, rgb(6 35 29 / 72%), transparent 60%),
+      var(--consultation-photo) right center / cover no-repeat,
+      #063d32;
+  }
+
+  .content {
+    width: calc(100% - 2rem);
+    padding-block: 0 0.45rem;
+  }
+
+  .content h2 {
+    font-size: clamp(0.875rem, 4.45vw, 1.8rem);
+  }
+}

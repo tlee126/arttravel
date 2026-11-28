@@ -1,0 +1,103 @@
+.detail:global(.tour-detail-page) {
+  --detail-body: 0.9375rem;
+  --detail-meta: 0.8125rem;
+  --detail-border: color-mix(in srgb, var(--accent-bronze) 48%, var(--surface-page));
+  --detail-tint: color-mix(in srgb, var(--accent-bronze) 10%, var(--surface-page));
+  --detail-heading: clamp(1.375rem, 1.25rem + 0.3vw, 1.5rem);
+  --detail-card-heading: clamp(1.125rem, 1rem + 0.3vw, 1.25rem);
+  color: var(--text-primary);
+  font-size: var(--detail-body);
+}
+
+.detail:global(.tour-detail-page) :global(.ui-breadcrumb) { font-size: var(--detail-meta); }
+.detail:global(.tour-detail-page) :global(.tour-detail-layout) { gap: 0.875rem 1.625rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-overview),
+.detail:global(.tour-detail-page) :global(.tour-detail-content) { gap: 0.75rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-hero) { gap: 0.375rem; }
+
+.detail:global(.tour-detail-page) :global(.tour-detail-hero) h1 {
+  color: var(--brand-primary);
+  font-size: clamp(1.75rem, 1.3rem + 0.65vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.detail:global(.tour-detail-page) :global(.tour-detail-facts) { font-size: var(--detail-body); }
+.detail:global(.tour-detail-page) :global(.tour-detail-facts) svg { color: var(--accent-bronze); }
+.detail:global(.tour-detail-page) :global(.tour-detail-facts) dd { font-weight: 600; }
+
+.detail:global(.tour-detail-page) :global(.tour-detail-content .customer-section-heading) {
+  margin-block-end: 0.375rem;
+  color: var(--brand-primary);
+  font-size: var(--detail-heading);
+}
+
+.detail:global(.tour-detail-page) :global(.customer-section-divider) { max-width: 7rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-intro) { padding: 0; border: 0; }
+.detail:global(.tour-detail-page) :global(.tour-detail-intro .tour-rich-text),
+.detail:global(.tour-detail-page) :global(.tour-rich-text) { font-size: var(--detail-body); line-height: 1.5; }
+
+.detail:global(.tour-detail-page) :global(.tour-detail-booking) { margin: 0; padding: 0.875rem 1rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-booking-corner) { width: 1.3rem; height: 1.3rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-booking) > h2 {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  border: 0;
+  color: var(--brand-primary);
+  font-size: var(--detail-heading);
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-departures) > legend,
+.detail:global(.tour-detail-page) :global(.tour-detail-prices) h3 {
+  color: var(--brand-primary);
+  font-size: var(--detail-card-heading);
+  margin-block-end: 0.375rem;
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-options) { gap: 0.375rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-option) { min-height: 2.625rem; padding: 0.3rem 0.5rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-option:has(input:checked)) { border-color: var(--brand-primary); background: var(--detail-tint); }
+.detail:global(.tour-detail-page) :global(.tour-detail-option) input { accent-color: var(--brand-primary); }
+.detail:global(.tour-detail-page) :global(.tour-detail-option-copy) { font-size: var(--detail-meta); overflow-wrap: anywhere; }
+.detail:global(.tour-detail-page) :global(.tour-detail-option-copy) > strong {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--brand-secondary);
+  font-size: var(--detail-body);
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-option .tour-status) { white-space: normal; }
+.detail:global(.tour-detail-page) :global(.tour-detail-prices) { margin-block-start: 0.75rem; padding-block-start: 0.625rem; }
+.detail:global(.tour-detail-page) :global(.tour-detail-price) { font-size: var(--detail-body); }
+.detail:global(.tour-detail-page) :global(.tour-detail-price-amount) { font-size: clamp(1.5rem, 1.35rem + 0.35vw, 1.75rem); }
+.detail:global(.tour-detail-page) :global(.tour-detail-booking-note),
+.detail:global(.tour-detail-page) :global(.tour-detail-price-note),
+.detail:global(.tour-detail-page) :global(.tour-detail-price-condition) { font-size: var(--detail-meta); }
+.detail:global(.tour-detail-page) :global(.tour-detail-booking .tour-detail-book-button) {
+  min-height: 2.75rem;
+  margin-block-start: 0.75rem;
+  background: var(--brand-primary);
+  color: white;
+  font-size: var(--detail-body);
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-booking .tour-detail-book-button:not(:disabled):hover) { background: var(--brand-primary-hover); }
+
+.detail:global(.tour-detail-page) :global(.tour-detail-services) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-service-card) {
+  grid-template-rows: auto auto;
+  align-self: start;
+  padding: 0.625rem 0.875rem;
+  border-color: var(--detail-border);
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-service-card) > h2 {
+  color: var(--brand-primary);
+  font-family: var(--font-heading);
+  font-size: var(--detail-card-heading);
+  padding-block-end: 0.25rem;
+  border-block-end: 1px solid var(--detail-border);
+}
+.detail:global(.tour-detail-page) :global(.tour-detail-service-list) { font-size: var(--detail-body); line-height: 1.45; }
+
+@media (width < 29rem) {
+  .detail:global(.tour-detail-page) :global(.tour-detail-content .customer-section-divider) { max-width: 4rem; }
+}

@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Supabase environment
+
+Copy `.env.example` to `.env.local` and set the project URL and `sb_publishable_` key. Server-side Auth Admin and protected intake calls require `SUPABASE_SECRET_KEY` containing an `sb_secret_` key. Keep it server-only; never add a `NEXT_PUBLIC_` prefix or send it to the browser. Legacy `anon`/`service_role` JWT keys and JWT signing secrets are not accepted by this app.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

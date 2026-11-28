@@ -1,0 +1,93 @@
+.footer {
+  padding-block: clamp(1.25rem, 1.7vw, 2rem) 0.85rem;
+}
+
+.footer :global(.tour-footer-inner) {
+  width: calc(100% - 2 * clamp(1.25rem, 3.25vw, 4rem));
+  max-width: none;
+}
+
+.footer :global(.tour-footer-main) {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: clamp(1.5rem, 2.6vw, 3.25rem);
+  padding-bottom: 1rem;
+}
+
+.footer :global(.tour-footer-about) {
+  max-width: none;
+  gap: 0.45rem;
+}
+
+.footer :global(.tour-footer-navigation) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+.footer :global(.tour-footer-navigation h2)::after {
+  display: block;
+  width: 2rem;
+  height: 1px;
+  margin-top: 0.25rem;
+  background: currentColor;
+  content: "";
+}
+
+.footer :global(.tour-footer-links) {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.footer :global(.tour-footer-location) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.contactRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.4rem;
+}
+
+.contactRow > svg {
+  margin-top: 0.15rem;
+  color: #e5c577;
+}
+
+.footer :global(.tour-footer-contact) + .contactRow {
+  margin-top: 0.55rem;
+}
+
+.footer :global(.tour-footer-map-links) {
+  margin-block-start: 0;
+}
+
+.footer :global(.tour-footer-map) {
+  height: 8.75rem;
+}
+
+.footer :global(.tour-footer-bottom) {
+  padding-top: 0.7rem;
+}
+
+@media (width < 70rem) {
+  .footer :global(.tour-footer-main) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 48rem) {
+  .footer :global(.tour-footer-inner) {
+    width: 100%;
+  }
+
+  .footer :global(.tour-footer-main),
+  .footer :global(.tour-footer-location) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer :global(.tour-footer-map) {
+    height: 10rem;
+  }
+}

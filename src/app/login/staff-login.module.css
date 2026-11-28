@@ -1,0 +1,39 @@
+.layout {
+  position: relative;
+}
+
+.layout > :global(:is(.customer-landscape-layer, .customer-cloud-layer)) {
+  position: absolute;
+  z-index: 0;
+}
+
+.layout :global(.customer-cloud-one) { animation-delay: -12s; }
+.layout :global(.customer-cloud-two) { animation-delay: -19s; }
+
+.layout .extraCloud:global(.customer-cloud-one) {
+  top: 7%;
+  width: min(13rem, 20vw);
+  opacity: 0.15;
+  animation-duration: 82s;
+  animation-delay: -58s;
+}
+
+.layout > :global(.customer-login) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (width >= 80rem) {
+  .layout > :global(.customer-landscape-layer) {
+    display: block;
+  }
+
+  .layout > :global(.customer-landscape-layer) :global(.customer-landscape-image) {
+    bottom: 0;
+    width: min(34rem, calc(50% - 29rem), 60vh);
+    opacity: 0.9;
+  }
+
+  .layout :global(.customer-landscape-left) { left: 0; }
+  .layout :global(.customer-landscape-right) { right: 0; }
+}

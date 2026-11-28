@@ -12,8 +12,8 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
       <CustomerLandscapeBackground />
       <CustomerHeader accountControl={<CustomerAuthControl />} />
       {children}
-      <CustomerFooter />
       <Suspense fallback={null}><SessionChat /></Suspense>
+      <CustomerFooter />
     </div>
   );
 }

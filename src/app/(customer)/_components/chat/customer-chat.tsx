@@ -3,6 +3,11 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CalendarCheckIcon } from "@phosphor-icons/react/dist/ssr/CalendarCheck";
+import { CheersIcon } from "@phosphor-icons/react/dist/ssr/Cheers";
+import { SuitcaseRollingIcon } from "@phosphor-icons/react/dist/ssr/SuitcaseRolling";
+import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { askCustomerChat } from "@/app/actions/customer-chat";
 import { LoadingLink } from "@/app/components/loading-navigation";
 import { Icon } from "@/app/components/ui-icon";
@@ -10,8 +15,12 @@ import { createClient } from "@/lib/supabase/client";
 import { MESSAGE_LIMIT, type ChatContext, type ChatLink } from "@/lib/chat/language";
 import styles from "./customer-chat.module.css";
 
-const suggestions = ["Tour nào đang mở bán?", "Tư vấn Tour đoàn", "Tổ chức Gala Dinner", "Xem booking của tôi"];
-const dragon = "/loading/dragon.webp";
+const suggestions = [
+  { question: "Tour nào đang mở bán?", Glyph: SuitcaseRollingIcon },
+  { question: "Tư vấn Tour đoàn", Glyph: null },
+  { question: "Tổ chức Gala Dinner", Glyph: CheersIcon },
+  { question: "Xem booking của tôi", Glyph: CalendarCheckIcon },
+];
 const brandLogo = "/brand/arttravel-logo.webp";
 
 type Message = { id: number; from: "customer" | "assistant"; text: string; links?: ChatLink[]; error?: boolean };
@@ -112,10 +121,10 @@ export function CustomerChat() {
     void send(draft);
   }
 
-  const formPage = /^\/tours\/[^/]+\/booking\/?$|^\/requests\/(group-tour|event)\/?$/.test(pathname);
+  const inline = /^\/tours\/[^/]+(?:\/booking)?\/?$|^\/requests\/(group-tour|event)\/?$/.test(pathname);
 
   return (
-    <aside className={styles.widget} data-form-page={formPage || undefined} aria-label="Hỗ trợ ArtTravel">
+    <aside className={styles.widget} data-inline={inline || undefined} aria-label="Hỗ trợ ArtTravel">
       {open ? (
         <section
           id="arttravel-chat-panel"
@@ -126,17 +135,24 @@ export function CustomerChat() {
         >
           <header className={styles.header}>
             <h2 id="arttravel-chat-title">
-              <Image className={styles.headerLogo} src={brandLogo} alt="" width={136} height={48} unoptimized />
+              <Image className={styles.headerLogo} src={brandLogo} alt="" width={2500} height={875} sizes="(max-width: 640px) 42vw, 184px" />
               <span className="sr-only">Trợ lý ArtTravel</span>
             </h2>
             <div className={styles.headerActions}>
-              <button type="button" onClick={() => { clear(); input.current?.focus(); }} disabled={!messages.length && !draft && !pending}>Xóa chat</button>
-              <button ref={dismiss} type="button" aria-label="Đóng trợ lý" onClick={() => close()} className={styles.close}>×</button>
+              <button type="button" onClick={() => { clear(); input.current?.focus(); }} disabled={!messages.length && !draft && !pending}>
+                <TrashIcon aria-hidden="true" size={20} /> Xóa chat
+              </button>
+              <button ref={dismiss} type="button" aria-label="Đóng trợ lý" onClick={() => close()} className={styles.close}>
+                <XIcon aria-hidden="true" size={22} weight="bold" />
+              </button>
             </div>
           </header>
           <div ref={transcript} className={styles.transcript}>
             <div role="log" aria-label="Tin nhắn" aria-live="polite" className={styles.messages}>
-              <div className={styles.assistant}><p className={styles.bubble}>Chào bạn! Mình có thể giúp tìm tour, tra lịch và giá, hoặc tư vấn Tour đoàn và Sự kiện.</p></div>
+              <div className={styles.greeting}>
+                <Icon name="chat" size="lg" />
+                <p>Chào bạn! Mình có thể giúp tìm tour, tra lịch và giá, hoặc tư vấn Tour đoàn và Sự kiện.</p>
+              </div>
               {messages.map((message) => (
                 <div className={styles[message.from]} key={message.id} data-error={message.error || undefined}>
                   <span className="sr-only">{message.from === "customer" ? "Bạn: " : "ArtTravel: "}</span>
@@ -160,8 +176,13 @@ export function CustomerChat() {
             {retry && !pending && <button type="button" className={styles.chip} onClick={() => void send(retry, true)}>Thử lại</button>}
             {!messages.length && (
               <div className={styles.suggestions} aria-label="Câu hỏi gợi ý">
-                {suggestions.map((question) => (
-                  <button key={question} type="button" className={styles.chip} onClick={() => void send(question)}>{question}</button>
+                {suggestions.map(({ question, Glyph }) => (
+                  <button key={question} type="button" className={styles.suggestion} onClick={() => void send(question)}>
+                    <span className={styles.suggestionIcon}>
+                      {Glyph ? <Glyph aria-hidden="true" size={24} /> : <Icon name="users" size="lg" />}
+                    </span>
+                    <span>{question}</span>
+                  </button>
                 ))}
               </div>
             )}
@@ -169,7 +190,7 @@ export function CustomerChat() {
           <form className={styles.composer} onSubmit={submit}>
             <input ref={input} value={draft} maxLength={MESSAGE_LIMIT} onChange={(event) => setDraft(event.target.value)}
               aria-label="Câu hỏi của bạn" placeholder="Nhập câu hỏi…" autoComplete="off" />
-            <button className="ui-button ui-button-primary" type="submit" disabled={pending || !draft.trim()}>Gửi</button>
+            <button type="submit" disabled={pending || !draft.trim()}>Gửi</button>
           </form>
         </section>
       ) : null}
@@ -182,7 +203,7 @@ export function CustomerChat() {
         aria-label={open ? "Đóng ArtTravel Assistant" : "Mở ArtTravel Assistant"}
         onClick={() => open ? close() : setOpen(true)}
       >
-        {open ? <Image src={dragon} alt="" width={76} height={76} unoptimized /> : <Icon name="chat" size="lg" />}
+        <Icon name="chat" size="lg" />
       </button>
     </aside>
   );

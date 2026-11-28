@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
-import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
 import styles from "./about.module.css";
 
 const destinations = [
@@ -28,11 +26,8 @@ const rotationInterval = 5_000;
 
 export function StoryPhotos() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
-
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number | undefined;
 
@@ -53,7 +48,7 @@ export function StoryPhotos() {
       motion.removeEventListener("change", syncRotation);
       document.removeEventListener("visibilitychange", syncRotation);
     };
-  }, [paused]);
+  }, []);
 
   const photo = destinations[active];
 
@@ -65,14 +60,6 @@ export function StoryPhotos() {
       <div className={styles.insetPhoto}>
         <Image alt="" fill sizes="(max-width: 720px) 27vw, 150px" src={photo.inset} />
       </div>
-      <button
-        type="button"
-        className={styles.photoPlayback}
-        aria-label={paused ? "Tiếp tục đổi ảnh" : "Tạm dừng đổi ảnh"}
-        onClick={() => setPaused((previous) => !previous)}
-      >
-        {paused ? <PlayIcon aria-hidden size={18} /> : <PauseIcon aria-hidden size={18} />}
-      </button>
     </div>
   );
 }

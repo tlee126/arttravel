@@ -149,7 +149,7 @@ export function InternalNavigation({
         </div>
         <div className="internal-header-brand">
           <Link href={brandHref} className="internal-brand" aria-label="ArtTravel" onClick={() => setOpenPath(null)}>
-            <Image alt="" src="/brand/arttravel-logo.webp" width={2500} height={875} unoptimized />
+            <Image alt="" src="/brand/arttravel-logo.webp" width={1000} height={350} unoptimized />
           </Link>
           {isDashboard && canNavigate ? <h1 className="internal-current-page">{currentTitle}</h1> : (
             <span className="internal-current-page">{currentTitle}</span>

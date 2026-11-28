@@ -315,7 +315,11 @@ export async function submitServiceRequestAction(
   );
 
   const timeErrors: NonNullable<ServiceRequestActionState["fieldErrors"]> = {};
-  if (!start) timeErrors.thoi_diem_bat_dau = "Hãy nhập thời điểm bắt đầu hợp lệ.";
+  if (!start) {
+    timeErrors.thoi_diem_bat_dau = "Hãy nhập thời điểm bắt đầu hợp lệ.";
+  } else if (Date.parse(start) < Math.floor(Date.now() / 60000) * 60000) {
+    timeErrors.thoi_diem_bat_dau = "Thời điểm bắt đầu đã qua. Hãy chọn thời điểm mới.";
+  }
   if (rawEnd === undefined || (type === "TOUR_DOAN" && rawEnd === null)) {
     timeErrors.thoi_diem_ket_thuc = "Tour đoàn cần thời điểm kết thúc hợp lệ.";
   } else if (rawEnd !== null && !end) {
@@ -324,7 +328,7 @@ export async function submitServiceRequestAction(
     timeErrors.thoi_diem_ket_thuc = "Thời điểm kết thúc phải sau thời điểm bắt đầu.";
   }
   if (Object.keys(timeErrors).length > 0) {
-    return { error: "Khoảng thời gian chưa hợp lệ.", fieldErrors: timeErrors };
+    return { error: timeErrors.thoi_diem_bat_dau ?? timeErrors.thoi_diem_ket_thuc, fieldErrors: timeErrors };
   }
 
   if (!phone) return { error: PHONE_ERROR };
@@ -339,19 +343,12 @@ export async function submitServiceRequestAction(
     return { error: "Thông tin chưa hợp lệ. Hãy kiểm tra liên hệ, lịch dự kiến và số khách." };
   }
 
-  let budget: number | null = null;
   const budgetText = optionalText(formData, "ngan_sach_du_kien", 24);
   if (budgetText === undefined) {
     return { error: "Ngân sách dự kiến chưa hợp lệ." };
   }
-  if (budgetText !== null) {
-    if (!/^\d{1,16}(?:\.\d{1,2})?$/.test(budgetText)) {
-      return { error: "Ngân sách dự kiến phải là số không âm." };
-    }
-    budget = Number(budgetText);
-    if (!Number.isFinite(budget) || budget > 9999999999999999.99) {
-      return { error: "Ngân sách dự kiến vượt giới hạn." };
-    }
+  if (budgetText !== null && !/^\d{1,16}(?:\.\d{1,2})?$/.test(budgetText)) {
+    return { error: "Ngân sách phải từ 0, tối đa 16 chữ số nguyên và 2 chữ số thập phân." };
   }
 
   const serviceStandard = optionalText(formData, "tieu_chuan_dich_vu", 2000);
@@ -384,7 +381,7 @@ export async function submitServiceRequestAction(
       p_service_standard: type === "TOUR_DOAN" ? serviceStandard : null,
       p_additional_requirements: type === "TOUR_DOAN" ? additionalRequirements : null,
       p_requested_items: type === "SU_KIEN" ? requestedItems : null,
-      p_budget: type === "SU_KIEN" ? budget : null,
+      p_budget: type === "SU_KIEN" ? budgetText : null,
     },
   );
   if (gateError) return { error: gateError };

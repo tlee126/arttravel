@@ -31,7 +31,7 @@ export function StaffLoginPage() {
         scene={<StaffLoginScene />}
         brand={
           <Link aria-label="ArtTravel, trang chủ" className="staff-login-brand" href="/">
-            <Image alt="" height={875} src="/brand/arttravel-logo.webp?v=20261119-171342" unoptimized width={2500} />
+            <Image alt="" height={350} src="/brand/arttravel-logo.webp?v=20261119-171342-1000w" unoptimized width={1000} />
           </Link>
         }
       >

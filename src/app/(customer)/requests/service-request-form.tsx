@@ -14,12 +14,14 @@ import { CustomerCornerOrnament } from "@/app/components/customer-decorations";
 import { InfoIcon, UserIcon } from "@phosphor-icons/react";
 
 export function ServiceRequestForm({
+  today,
   serviceType,
   packages,
   selectedPackageId,
   customer,
   initialValues,
 }: {
+  today: string;
   serviceType: ServiceType;
   packages: Pick<PublicServicePackage, "ma_goi_dich_vu" | "ten_goi">[];
   selectedPackageId?: string;
@@ -47,7 +49,7 @@ export function ServiceRequestForm({
   const partialEndTime = Boolean(endDate) !== Boolean(endTime);
   const clientEndError = partialEndTime
     ? "Hãy nhập cả ngày và giờ kết thúc."
-    : startDateTime && endDateTime && Date.parse(endDateTime) <= Date.parse(startDateTime)
+    : startDateTime && endDateTime && endDateTime <= startDateTime
       ? "Thời điểm kết thúc phải sau thời điểm bắt đầu."
       : undefined;
   const startError = state.fieldErrors?.thoi_diem_bat_dau;
@@ -123,7 +125,7 @@ export function ServiceRequestForm({
           <label className="space-y-1.5 text-sm font-medium">
             <span>{isGroupTour ? "Thời điểm khởi hành dự kiến *" : "Thời điểm bắt đầu *"}</span>
             <span className="request-datetime-controls">
-              <input aria-label="Ngày bắt đầu" aria-describedby={startError ? "request-start-error" : undefined} aria-invalid={Boolean(startError)} className="ui-field w-full py-2.5" onChange={(event) => setStartDate(event.currentTarget.value)} required type="date" value={startDate} />
+              <input aria-label="Ngày bắt đầu" min={today} aria-describedby={startError ? "request-start-error" : undefined} aria-invalid={Boolean(startError)} className="ui-field w-full py-2.5" onChange={(event) => setStartDate(event.currentTarget.value)} required type="date" value={startDate} />
               <input aria-label="Giờ bắt đầu theo giờ Việt Nam" aria-describedby={startError ? "request-start-error" : undefined} aria-invalid={Boolean(startError)} className="ui-field w-full py-2.5" onChange={(event) => setStartTime(event.currentTarget.value)} required type="time" value={startTime} />
             </span>
             <input name="thoi_diem_bat_dau" type="hidden" value={startDateTime} />
@@ -152,7 +154,7 @@ export function ServiceRequestForm({
             <>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Ngân sách dự kiến (VND)</span>
-                <input className="ui-field w-full py-2.5" min="0" name="ngan_sach_du_kien" step="1000" type="number" />
+                <input className="ui-field w-full py-2.5" min="0" name="ngan_sach_du_kien" step="0.01" type="number" />
               </label>
               <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
                 <span>Hạng mục mong muốn</span>

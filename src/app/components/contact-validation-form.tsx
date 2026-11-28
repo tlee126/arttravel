@@ -12,6 +12,32 @@ type Props = ComponentPropsWithoutRef<"form"> & {
   submitError?: string;
 };
 
+function fieldValidationMessage(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+  if (field.name === "email") return EMAIL_ERROR;
+  if (field.name === "phone" || field.name === "so_dien_thoai") return PHONE_ERROR;
+
+  const { validity } = field;
+  const label = (field.getAttribute("aria-label") || field.labels?.[0]?.textContent)
+    ?.trim().replace(/\s*\*+\s*$/, "");
+  if (validity.valueMissing) return label ? `Vui lòng nhập ${label.toLocaleLowerCase("vi")}.` : "Vui lòng điền ô bắt buộc.";
+  if (validity.tooShort && "minLength" in field) return `Vui lòng nhập ít nhất ${field.minLength} ký tự.`;
+
+  if (field instanceof HTMLInputElement) {
+    if (validity.rangeUnderflow && field.type === "date") {
+      return field.getAttribute("aria-label") === "Ngày bắt đầu"
+        ? "Ngày bắt đầu phải từ hôm nay theo giờ Việt Nam."
+        : "Ngày kết thúc phải từ ngày bắt đầu trở đi.";
+    }
+    if (validity.rangeUnderflow) return `Vui lòng nhập giá trị từ ${field.min} trở lên.`;
+    if (validity.rangeOverflow) return `Vui lòng nhập giá trị tối đa ${field.max}.`;
+    if (validity.stepMismatch && field.name === "ngan_sach_du_kien") return "Ngân sách chỉ được có tối đa 2 chữ số thập phân.";
+    if (validity.stepMismatch && (field.step === "" || field.step === "1")) return "Vui lòng nhập số nguyên.";
+    if (validity.badInput && field.type === "number") return "Vui lòng nhập một số hợp lệ.";
+  }
+
+  return "Vui lòng kiểm tra định dạng của ô vừa nhập.";
+}
+
 export function ContactValidationForm({ children, error, submitError, onSubmit, ...props }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const invalidField = useRef<HTMLElement | null>(null);
@@ -37,12 +63,9 @@ export function ContactValidationForm({ children, error, submitError, onSubmit, 
         onInvalid={(event) => {
           event.preventDefault();
           const field = event.target;
-          if (!(field instanceof HTMLElement)) return;
-          const name = field.getAttribute("name");
-          const text = name === "email" ? EMAIL_ERROR :
-            name === "phone" || name === "so_dien_thoai" ? PHONE_ERROR :
-              "Vui lòng kiểm tra ô được đánh dấu.";
-          showError(text, field);
+          if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
+            showError(fieldValidationMessage(field), field);
+          }
         }}
         onSubmit={(event) => {
           setMessage("");

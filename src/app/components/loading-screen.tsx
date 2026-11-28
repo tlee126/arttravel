@@ -18,7 +18,7 @@ export function LoadingScreen({ phase }: { phase: "loading" | "exiting" }) {
       <div className="arttravel-loading-backdrop" />
       {(["left", "right"] as const).map((side) => (
         <div className={`arttravel-loading-cloud arttravel-loading-cloud--${side}`} key={side}>
-          <Image src="/loading/cloud.webp" alt="" width={2172} height={724} loading="eager" unoptimized />
+          <Image src="/loading/cloud.webp" alt="" width={1320} height={440} loading="eager" unoptimized />
         </div>
       ))}
       <div className="arttravel-loading-dragon">

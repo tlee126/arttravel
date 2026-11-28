@@ -94,6 +94,7 @@ async function RequestContent({ searchParams, serviceType }: RequestPageProps) {
       <PageHeading title={config.title} />
       {result.error && <p className="tour-alert tour-alert-error" role="alert">{result.error}</p>}
       <ServiceRequestForm
+        today={new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date())}
         customer={{
           name: identity.profile.ten_khach_hang,
           phone: identity.profile.so_dien_thoai,

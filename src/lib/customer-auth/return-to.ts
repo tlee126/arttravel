@@ -8,6 +8,16 @@ export function safeCustomerReturnTo(value: unknown) {
     const parsed = new URL(value, LOCAL_ORIGIN);
     if (parsed.origin !== LOCAL_ORIGIN || parsed.username || parsed.password) return "/account";
 
+    const historyDetail = parsed.pathname.match(/^\/account\/(?:bookings|requests|transactions)\/([^/]+)$/);
+    if (historyDetail && UUID_PATTERN.test(historyDetail[1])) return parsed.pathname;
+
+    if (parsed.pathname === "/account/bookings" || parsed.pathname === "/account/requests") {
+      const [page] = parsed.searchParams.getAll("page");
+      return page && /^\d{1,6}$/.test(page) && Number(page) >= 1 && Number(page) <= 100001
+        ? `${parsed.pathname}?page=${Number(page)}`
+        : parsed.pathname;
+    }
+
     const booking = parsed.pathname.match(/^\/tours\/([0-9a-f-]{36})\/booking$/i);
     if (booking && UUID_PATTERN.test(booking[1])) {
       const departures = parsed.searchParams.getAll("departure");

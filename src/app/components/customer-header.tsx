@@ -49,12 +49,12 @@ function HeaderContent({ accountControl, pathname = "" }: { accountControl: Reac
           <Image
             alt=""
             className="tour-brand-image"
-            height={875}
+            height={350}
             priority
             sizes="(max-width: 48rem) 171px, 200px"
-            src="/brand/arttravel-logo.webp?v=20261119-171342"
+            src="/brand/arttravel-logo.webp?v=20261119-171342-1000w"
             unoptimized
-            width={2500}
+            width={1000}
           />
         </Link>
         <button

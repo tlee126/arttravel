@@ -5,27 +5,27 @@ import { useEffect, useRef, useState, type TransitionEvent } from "react";
 
 const LANDSCAPES = [
   {
-    src: "/banners/landscapes/hai-van-lang-co.webp?v=20261119-144106",
+    src: "/banners/landscapes/hai-van-lang-co.webp?v=20261119-144106-webp",
     width: 3840,
     height: 960,
   },
   {
-    src: "/banners/landscapes/mu-cang-chai.webp?v=20261119-142711",
+    src: "/banners/landscapes/mu-cang-chai.webp?v=20261119-142711-webp",
     width: 3840,
     height: 960,
   },
   {
-    src: "/banners/landscapes/ha-giang-ma-pi-leng.webp?v=20261119-142916",
+    src: "/banners/landscapes/ha-giang-ma-pi-leng.webp?v=20261119-142916-webp",
     width: 3840,
     height: 960,
   },
   {
-    src: "/banners/landscapes/ban-gioc-cao-bang.webp?v=20261119-143113",
+    src: "/banners/landscapes/ban-gioc-cao-bang.webp?v=20261119-143113-webp",
     width: 3840,
     height: 960,
   },
   {
-    src: "/banners/landscapes/ha-long-bay.webp?v=20261119-144355",
+    src: "/banners/landscapes/ha-long-bay.webp?v=20261119-144355-webp",
     width: 3840,
     height: 960,
   },
@@ -130,7 +130,7 @@ export function TrainWindowScenes() {
                 if (readyScenes.current.delete(index)) setLoadedScenes(new Set(readyScenes.current));
                 setFailedScenes((current) => new Set([...current, index]));
               }}
-              fetchPriority={index === 0 ? "high" : undefined}
+              fetchPriority={index === 0 ? "high" : "low"}
               quality={90}
               sizes="(min-width: 150rem) 150rem, 100vw"
               src={scene.src}

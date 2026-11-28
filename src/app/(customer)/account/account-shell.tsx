@@ -94,3 +94,14 @@ export function AccountFlash({ status }: { status?: string }) {
         : null;
   return message ? <p className="mb-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">{message}</p> : null;
 }
+
+
+export function CustomerProfileLoadError({ title }: { title: string }) {
+  return (
+    <AccountShell title={title} showAccountNavigation>
+      <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        Chưa thể tải hồ sơ. Vui lòng tải lại trang để thử lại.
+      </p>
+    </AccountShell>
+  );
+}

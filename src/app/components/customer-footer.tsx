@@ -46,11 +46,11 @@ export function CustomerFooter() {
               <Image
                 alt=""
                 className="tour-footer-brand-image"
-                height={875}
+                height={350}
                 sizes="(max-width: 48rem) 160px, (max-width: 64rem) 183px, 229px"
-                src="/brand/arttravel-logo.webp?v=20261119-171342"
+                src="/brand/arttravel-logo.webp?v=20261119-171342-1000w"
                 unoptimized
-                width={2500}
+                width={1000}
               />
             </Link>
             <p>Art Travel tổ chức tour du lịch, tour đoàn và sự kiện.</p>

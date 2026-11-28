@@ -1,7 +1,7 @@
 import { Icon } from "@/app/components/ui-icon";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { notFound, redirect } from "next/navigation";
-import { AccountShell } from "@/app/(customer)/account/account-shell";
+import { AccountShell, CustomerProfileLoadError } from "@/app/(customer)/account/account-shell";
 import { formatDateTime, formatMoney, statusLabel } from "@/app/(customer)/account/account-history";
 import { getCustomerBookingHistoryDetail } from "@/lib/customer-auth/history";
 import { getOwnCustomerProfile, requireCustomerAuth } from "@/lib/customer-auth/profile";
@@ -16,7 +16,8 @@ type Detail = {
 export default async function CustomerBookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { user } = await requireCustomerAuth(`/account/bookings/${id}`);
-  const { data: profile } = await getOwnCustomerProfile(user.id);
+  const { data: profile, error: profileError } = await getOwnCustomerProfile(user.id);
+  if (profileError) return <CustomerProfileLoadError title="Booking" />;
   if (!profile) redirect(`/account/complete?returnTo=${encodeURIComponent(`/account/bookings/${id}`)}`);
   const { detail, error } = await getCustomerBookingHistoryDetail(id);
   if (!detail && !error) notFound();

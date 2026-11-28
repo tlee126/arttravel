@@ -1329,13 +1329,13 @@ body {
   background-color: #d9c17a;
   content: "";
   inset: 0;
-  mask-image: url("/brand/arttravel-logo.webp?v=20261119-171342");
+  mask-image: url("/brand/arttravel-logo.webp?v=20261119-171342-1000w");
   mask-mode: alpha;
   mask-position: center;
   mask-repeat: no-repeat;
   mask-size: 100% 100%;
   pointer-events: none;
-  -webkit-mask-image: url("/brand/arttravel-logo.webp?v=20261119-171342");
+  -webkit-mask-image: url("/brand/arttravel-logo.webp?v=20261119-171342-1000w");
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: 100% 100%;

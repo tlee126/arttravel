@@ -20,7 +20,7 @@ export function AuthCard({ titleId, title, welcome, description, brand, scene, c
             className="customer-login-landscape"
             fill
             src="/seed/tours/tour-11/tour-11-vung-tau-gallery-02-mui-nghinh-phong.webp"
-            unoptimized
+            sizes="(max-width: 34rem) 100vw, (max-width: 48rem) 34rem, (max-width: 68rem) 50vw, 34rem"
           />}
           <div className="customer-login-welcome">
             <h2>{welcome}</h2>

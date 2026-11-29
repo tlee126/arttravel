@@ -1,5 +1,5 @@
-import { HueDestinationMap } from "./hue-destination-map";
-import { hueTourId } from "./hue-destination-data";
+import { TourDestinationMap } from "./tour-destination-map";
+import { getTourDestinations } from "./tour-destination-data";
 import { CustomerBreadcrumb } from "@/app/components/breadcrumb";
 import { CustomerSectionHeading } from "@/app/components/customer-decorations";
 import { getPublicTourDetails } from "@/lib/tours/data";
@@ -110,6 +110,7 @@ async function PublicTourDetailContent({ params }: { params: PageParams }) {
     };
   });
   const images = getTourMedia(tour, details.imageUrls);
+  const destinations = getTourDestinations(tour.ma_tour);
   const copy = getTourCopy(tour);
   const policies = getTourPolicyItems(
     [copy.conditions, copy.notes, copy.children],
@@ -194,10 +195,10 @@ async function PublicTourDetailContent({ params }: { params: PageParams }) {
               </section>
             ) : null}
 
-            {tour.ma_tour === hueTourId && (
+            {destinations.length > 0 && (
               <section aria-labelledby="tour-destination-heading">
                 <CustomerSectionHeading id="tour-destination-heading">Khám phá điểm đến</CustomerSectionHeading>
-                <HueDestinationMap />
+                <TourDestinationMap key={tour.ma_tour} stops={destinations} />
               </section>
             )}
 

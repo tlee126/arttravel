@@ -64,6 +64,8 @@
   border-top: 1px solid var(--border-default);
 }
 
+.actions[data-single] { grid-template-columns: minmax(0, 1fr); }
+
 .actions a {
   display: flex;
   justify-content: center;
@@ -76,10 +78,22 @@
   line-height: 1.15;
 }
 
+@container (width < 32rem) {
+  .stops {
+    grid-auto-flow: column;
+    grid-auto-columns: min(13rem, 76cqw);
+    overflow-x: auto;
+    padding: .15rem .15rem .35rem;
+  }
+
+  .stop { height: 100%; }
+}
+
 @container (width < 20rem) {
   .actions svg:last-child { display: none; }
 }
 
 @container (width >= 42rem) {
   .layout { grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.25fr); }
+  .stops { max-height: 29rem; overflow-y: auto; scrollbar-gutter: stable; padding: .2rem .28rem .2rem .2rem; }
 }

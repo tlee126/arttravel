@@ -1,3 +1,5 @@
+import { HueDestinationMap } from "./hue-destination-map";
+import { hueTourId } from "./hue-destination-data";
 import { CustomerBreadcrumb } from "@/app/components/breadcrumb";
 import { CustomerSectionHeading } from "@/app/components/customer-decorations";
 import { getPublicTourDetails } from "@/lib/tours/data";
@@ -191,6 +193,13 @@ async function PublicTourDetailContent({ params }: { params: PageParams }) {
                 <TourItinerary value={copy.itinerary} />
               </section>
             ) : null}
+
+            {tour.ma_tour === hueTourId && (
+              <section aria-labelledby="tour-destination-heading">
+                <CustomerSectionHeading id="tour-destination-heading">Khám phá điểm đến</CustomerSectionHeading>
+                <HueDestinationMap />
+              </section>
+            )}
 
           </div>
         </div>

@@ -1,0 +1,72 @@
+.explorer {
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border: 1px solid var(--border-default);
+  border-radius: 1rem;
+  background: var(--surface-page);
+}
+
+.note { color: var(--text-secondary); font-size: .875rem; }
+.layout { display: grid; gap: .85rem; margin-block: .85rem; }
+.stops { display: grid; align-content: start; gap: .4rem; min-width: 0; }
+.detail { min-width: 0; }
+
+.stop {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3rem;
+  gap: .65rem;
+  padding: .55rem .65rem;
+  text-align: left;
+  border: 1px solid var(--border-default);
+  border-radius: .6rem;
+}
+
+.stop[aria-pressed="true"] { border-color: var(--accent-bronze); background: #fbf3e4; }
+.stop small { display: block; color: var(--text-secondary); }
+
+.number, .marker {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: white;
+  font-weight: 700;
+}
+
+.marker {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid white;
+  box-shadow: 0 2px 7px #0005;
+}
+
+.marker[aria-pressed="true"] { background: var(--brand-secondary); }
+.mapPanel { position: relative; isolation: isolate; min-height: 17rem; border-radius: .75rem; overflow: hidden; background: var(--surface-subtle); }
+.canvas, .placeholder { position: absolute; inset: 0; }
+
+.placeholder {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .9rem;
+  padding: 1rem;
+  text-align: center;
+  background: linear-gradient(145deg, #f9f1e0, #e9f0e9);
+  color: var(--brand-secondary);
+}
+
+.pointDetails { padding-top: .6rem; }
+.links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.overview { display: block; min-height: 2.75rem; margin-left: auto; }
+.links a, .source, .overview { color: var(--brand-secondary); text-decoration: underline; text-underline-offset: .2em; }
+.source { font-size: .8125rem; }
+
+@media (min-width: 46rem) {
+  .layout { grid-template-columns: minmax(9.5rem, 1fr) minmax(0, 2fr); }
+  .mapPanel { min-height: 21rem; }
+}

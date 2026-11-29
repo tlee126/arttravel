@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { LngLatBoundsLike, Map as LibreMap, Marker } from "maplibre-gl";
+import type { Map as LibreMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { hueHeritageSource, hueStops, hueVirtualTour } from "./hue-destination-data";
+import { hueStops, hueVirtualTour } from "./hue-destination-data";
 import styles from "./hue-destination-map.module.css";
 
 const styleUrl = "https://tiles.openfreemap.org/styles/liberty";
 const coordinates: [number, number][] = hueStops.map(({ longitude, latitude }) => [longitude, latitude]);
-const bounds: LngLatBoundsLike = [
+const bounds: [[number, number], [number, number]] = [
   [Math.min(...hueStops.map((stop) => stop.longitude)), Math.min(...hueStops.map((stop) => stop.latitude))],
   [Math.max(...hueStops.map((stop) => stop.longitude)), Math.max(...hueStops.map((stop) => stop.latitude))],
 ];
 const overview = { padding: 42, maxZoom: 14 };
+const [[west, south], [east, north]] = bounds;
+const schematicPoints = hueStops.map(({ longitude, latitude }) => ({
+  x: 13 + 74 * (longitude - west) / (east - west),
+  y: 15 + 70 * (north - latitude) / (north - south),
+}));
 type MapState = "idle" | "loading" | "ready" | "error";
 
 function googleMapsUrl(stop: (typeof hueStops)[number]) {
@@ -40,7 +45,6 @@ export function HueDestinationMap() {
   useEffect(() => {
     if (!attempt) return;
     let disposed = false;
-    let loaded = false;
     let instance: LibreMap | undefined;
     const pins: Marker[] = [];
     const markerElements = markers.current;
@@ -61,7 +65,7 @@ export function HueDestinationMap() {
       setStatus("error");
     }
 
-    const timeout = window.setTimeout(fail, 12000);
+    const timeout = window.setTimeout(fail, 8000);
 
     void import("maplibre-gl").then(({ Map: MapConstructor, Marker, NavigationControl }) => {
       if (disposed || !container.current) return;
@@ -75,14 +79,8 @@ export function HueDestinationMap() {
       instance = current;
       map.current = current;
       current.addControl(new NavigationControl({ showCompass: false }));
-      current.on("error", () => {
-        if (disposed) return;
-        // A single optional tile error need not remove a usable basemap.
-        if (!loaded && !current.isStyleLoaded()) fail();
-      });
       current.once("load", () => {
         if (disposed) return;
-        loaded = true;
         try {
           current.addSource("tour-order", {
             type: "geojson",
@@ -137,7 +135,6 @@ export function HueDestinationMap() {
               <button type="button" className={styles.stop} aria-pressed={active.id === stop.id}
                 onClick={() => {
                   setSelected(stop.id);
-                  if (status === "idle") openMap();
                   if (status === "ready" && selected === stop.id) {
                     map.current?.flyTo({ center: [stop.longitude, stop.latitude], zoom: 15 });
                   }
@@ -152,20 +149,39 @@ export function HueDestinationMap() {
           <div className={styles.mapPanel} data-map-state={status}>
             <div key={attempt} ref={container} className={styles.canvas} inert={status !== "ready"} aria-label="Bản đồ điểm tham quan Huế" role="region" />
             {status !== "ready" && (
-              <div className={styles.placeholder}>
-                {status === "loading" ? <p role="status">Đang tải bản đồ…</p> : (
-                  <>
-                    <p role={status === "error" ? "status" : undefined}>
-                      {status === "error" ? "Bản đồ chưa tải được. Bạn vẫn có thể mở vị trí qua Google Maps." : "Xem vị trí các điểm tham quan trên bản đồ tương tác."}
-                    </p>
-                    <button type="button" className="ui-button ui-button-primary" onClick={openMap}>
-                      {status === "error" ? "Thử tải lại" : "Xem bản đồ"}
+              <div className={styles.schematic} role="region" aria-label="Sơ đồ điểm tham quan Huế">
+                <span className={styles.schematicLabel}>Sơ đồ tham quan</span>
+                <span className={styles.north} aria-hidden="true">↑ Bắc</span>
+                <div className={styles.diagram}>
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline points={schematicPoints.map(({ x, y }) => `${x},${y}`).join(" ")}
+                      fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                  {hueStops.map((stop, index) => (
+                    <button key={stop.id} type="button" className={styles.marker}
+                      title={stop.name} aria-label={`Điểm ${index + 1}: ${stop.name}`}
+                      aria-pressed={active.id === stop.id}
+                      style={{ left: `${schematicPoints[index].x}%`, top: `${schematicPoints[index].y}%` }}
+                      onClick={() => setSelected(stop.id)}>
+                      {index + 1}
                     </button>
-                  </>
-                )}
+                  ))}
+                </div>
               </div>
             )}
           </div>
+          {status !== "ready" && (
+            <div className={styles.mapActions}>
+              {status === "loading" ? <p className={styles.note} role="status">Đang tải bản đồ đường phố…</p> : (
+                <>
+                  {status === "error" && <p className={styles.note} role="status">Bản đồ đường phố tạm thời chưa tải được.</p>}
+                  <button type="button" className="ui-button ui-button-secondary" onClick={openMap}>
+                    {status === "error" ? "Thử tải lại" : "Xem bản đồ"}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {status === "ready" && <button type="button" className={styles.overview} onClick={() => {
             setSelected(null);
             map.current?.fitBounds(bounds, overview);
@@ -173,14 +189,13 @@ export function HueDestinationMap() {
           <div className={styles.pointDetails} aria-live="polite">
             <strong>{active.name}</strong>
             <div className={styles.links}>
-              <a href={googleMapsUrl(active)} target="_blank" rel="noopener noreferrer">Mở Google Maps</a>
-              {active.virtualTour && <a href={hueVirtualTour} target="_blank" rel="noopener noreferrer">Mở tour ảo Huế 360°</a>}
+              <a className="ui-button ui-button-primary" href={googleMapsUrl(active)} target="_blank" rel="noopener noreferrer">Mở Google Maps</a>
+              {active.virtualTour && <a className="ui-button ui-button-secondary" href={hueVirtualTour} target="_blank" rel="noopener noreferrer">Mở tour ảo Huế 360°</a>}
             </div>
             {active.virtualTour && <p className={styles.note}>Vietnam Tourism · Chọn cảnh trong tour ảo.</p>}
           </div>
         </div>
       </div>
-      <a className={styles.source} href={hueHeritageSource} target="_blank" rel="noopener noreferrer">Nguồn tọa độ di sản: UNESCO</a>
     </div>
   );
 }

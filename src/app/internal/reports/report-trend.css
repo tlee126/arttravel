@@ -49,10 +49,16 @@
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
+  transition: var(--motion-background), var(--motion-color);
 }
 
-.report-trend-presets a:hover {
+.report-trend-presets a:not([aria-current]):active {
   background: var(--surface-hover);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .report-trend-presets a:not([aria-current]):hover { background-color: var(--surface-hover); }
 }
 
 .report-trend-presets a[aria-current] {
@@ -119,19 +125,30 @@
 
 .report-trend-hit-area {
   fill: transparent;
+  transition: fill var(--motion-control) var(--motion-ease);
 }
 
-.report-trend-period:is(:hover, :focus-visible) .report-trend-hit-area {
+.report-trend-period:is(:focus-visible, [aria-pressed="true"]) .report-trend-hit-area {
   fill: color-mix(in srgb, var(--accent-bronze) 7%, transparent);
 }
 
 .report-trend-tooltip {
-  visibility: hidden;
+  opacity: 0;
   pointer-events: none;
+  transition: opacity var(--motion-control) var(--motion-ease);
 }
 
-.report-trend-period:is(:hover, :focus-visible) .report-trend-tooltip {
-  visibility: visible;
+.report-trend-period:is(:focus-visible, [aria-pressed="true"]):not([data-tooltip-dismissed]) .report-trend-tooltip {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .report-trend-period:hover .report-trend-hit-area { fill: color-mix(in srgb, var(--accent-bronze) 7%, transparent); }
+  .report-trend-period:hover:not([data-tooltip-dismissed]) .report-trend-tooltip { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-trend-presets a, .report-trend-hit-area, .report-trend-tooltip { transition: none; }
 }
 
 .report-trend-tooltip rect {

@@ -48,7 +48,7 @@
 }
 
 .slot {
-  --slide-duration: 640ms;
+  --slide-duration: 500ms;
   --exit-transition: opacity 240ms ease-out, visibility 0s var(--slide-duration);
   grid-area: 1 / 1;
   min-width: 0;
@@ -64,7 +64,7 @@
   visibility: visible;
   opacity: 1;
   interactivity: auto;
-  --exit-transition: opacity 420ms ease-out 170ms, visibility 0s;
+  --exit-transition: opacity 300ms ease-out 90ms, visibility 0s;
 }
 
 .slot[data-jump] {
@@ -100,6 +100,7 @@
   inset: 45% 0 0;
   content: "";
   background: linear-gradient(transparent, rgb(15 28 24 / 83%));
+  pointer-events: none;
 }
 
 .card span {
@@ -201,8 +202,31 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  a.card {
+    transition: scale 170ms var(--customer-spring);
+  }
+
+  a.card:active { scale: 0.987; transition-duration: 0s; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card img { transition: scale 280ms var(--motion-ease); }
+    .card::after { opacity: 0.94; transition: opacity var(--motion-control) var(--motion-ease); }
+    a.card:hover img { scale: 1.025; }
+    a.card:hover::after { opacity: 1; }
+  }
+
+  @media (pointer: coarse) {
+    .slot { --slide-duration: 340ms; }
+    a.card { transition-duration: 120ms; }
+    a.card:active { scale: 0.993; transition-duration: 0s; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slot {
     transition: none;
   }
+
+  a.card:active { opacity: 0.85; }
 }

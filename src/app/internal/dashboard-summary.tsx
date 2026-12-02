@@ -1,7 +1,7 @@
+import { formatReportDate } from "@/lib/reports/period";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
 import { Icon, type IconName } from "@/app/components/ui-icon";
-import { LoadingLink as Link, LoadingSearchForm } from "@/app/components/loading-navigation";
+import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { CustomerCornerOrnament } from "@/app/components/customer-decorations";
 import { rolesCanSee } from "@/lib/auth/internal-navigation";
 import type { InternalRole } from "@/lib/auth/roles";
@@ -17,9 +17,10 @@ import { getTransactions } from "@/lib/transactions/data";
 import { formatDateTime, formatVnd } from "@/lib/transactions/format";
 import { PaymentBadge } from "./transactions/payment-badge";
 import { BookingStatusChart, FinanceChart, OperationsStatusChart } from "./dashboard-charts";
+import { DashboardPeriodFilter } from "./dashboard-period-filter";
+import "./fonts/inter.css";
 import "./dashboard.css";
 
-const dashboardFont = Inter({ subsets: ["latin", "vietnamese"], variable: "--dashboard-font", preload: false });
 const QUOTE_QUEUE = "/internal/quotes?trang_thai=CHO_PHE_DUYET";
 const NEW_BOOKINGS = "/internal/bookings?trang_thai=MOI_TIEP_NHAN";
 const NEW_REQUESTS = "/internal/requests?trang_thai=MOI_TIEP_NHAN";
@@ -85,22 +86,15 @@ export async function DashboardSummary({
   const reportHref = `/internal/reports?${new URLSearchParams({ from, to })}`;
 
   return (
-    <div className={admin ? `internal-dashboard-data internal-admin-dashboard ${dashboardFont.variable}` : "internal-dashboard-data"}>
+    <div className={admin ? "internal-dashboard-data internal-admin-dashboard" : "internal-dashboard-data"}>
       <section aria-labelledby="internal-summary-title">
         <div className="internal-summary-heading">
           <div>
             <h2 id="internal-summary-title">Kết quả trong kỳ</h2>
-            <p>Kỳ báo cáo <time dateTime={from}>{formatDate(from)}</time> – <time dateTime={to}>{formatDate(to)}</time></p>
+            <p>Kỳ báo cáo <time dateTime={from}>{formatReportDate(from)}</time> – <time dateTime={to}>{formatReportDate(to)}</time></p>
           </div>
           <div className="dashboard-summary-actions">
-            {admin && <details className="dashboard-period-filter">
-              <summary><Icon name="calendar" size="sm" />Lọc theo kỳ</summary>
-              <LoadingSearchForm action="/internal" method="get">
-                <label>Từ ngày<input className="ui-field" defaultValue={from} name="from" required type="date" /></label>
-                <label>Đến ngày<input className="ui-field" defaultValue={to} name="to" required type="date" /></label>
-                <button className="ui-button ui-button-primary ui-button-md" type="submit">Áp dụng</button>
-              </LoadingSearchForm>
-            </details>}
+            <DashboardPeriodFilter key={`${from}/${to}`} from={from} to={to} today={today} />
             <DashboardLink href={reportHref}>Báo cáo chi tiết</DashboardLink>
           </div>
         </div>
@@ -208,7 +202,7 @@ export async function DashboardSummary({
         <div className="internal-dashboard-row">
           {programs ? (
             <DashboardPanel id="dashboard-programs" title="Chương trình đang chuẩn bị" href={`${PREPARING_PROGRAMS}&from=${today}`}>
-              <p className="internal-dashboard-note">Lịch bắt đầu từ {formatDate(today)}</p>
+              <p className="internal-dashboard-note">Lịch bắt đầu từ {formatReportDate(today)}</p>
               {programs.error || programs.programs.length === 0 ? (
                 <DataState error={programs.error} empty="Chưa có chương trình đang chuẩn bị trong khoảng này." />
               ) : (
@@ -353,8 +347,4 @@ function DataState({ error, empty }: { error?: string | null; empty?: string }) 
   return error ? (
     <p className="internal-data-message" data-tone="error" role="alert">{error}</p>
   ) : <p className="internal-empty-state">{empty}</p>;
-}
-
-function formatDate(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split("-").reverse().join("/") : value;
 }

@@ -9,7 +9,7 @@
 }
 
 .internal-admin-dashboard .ui-button {
-  font-family: var(--dashboard-font), Inter, var(--font-button);
+  font-family: "ArtTravel Inter", Inter, var(--font-button);
 }
 
 .internal-admin-dashboard .internal-summary-heading {
@@ -24,6 +24,7 @@
 }
 
 .dashboard-period-filter {
+  --period-filter-border: var(--dashboard-border, var(--border-default));
   position: relative;
   font-size: 0.875rem;
 }
@@ -34,7 +35,7 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.25rem 0.625rem;
-  border: 1px solid var(--dashboard-border);
+  border: 1px solid var(--period-filter-border);
   border-radius: var(--radius-control);
   color: var(--brand-secondary);
   font-weight: 600;
@@ -48,10 +49,10 @@
   z-index: 5;
   inset: calc(100% + 0.4rem) 0 auto auto;
   display: grid;
-  width: min(17rem, calc(100vw - 2 * var(--ui-gutter)));
+  width: min(19rem, calc(100vw - 2 * var(--ui-gutter)));
   gap: 0.625rem;
   padding: 0.8rem;
-  border: 1px solid var(--dashboard-border);
+  border: 1px solid var(--period-filter-border);
   border-radius: var(--radius-control);
   background: var(--surface-panel);
   box-shadow: 0 6px 18px rgb(45 35 21 / 12%);
@@ -60,6 +61,27 @@
 .dashboard-period-filter label {
   display: grid;
   gap: 0.25rem;
+}
+
+.dashboard-period-filter input {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-period-presets,
+.dashboard-period-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard-period-buttons button {
+  flex: 1;
+}
+
+.dashboard-period-filter [role="alert"] {
+  margin: 0;
+  color: var(--brand-primary);
 }
 
 .internal-admin-dashboard .internal-metrics article,

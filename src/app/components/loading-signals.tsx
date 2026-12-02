@@ -1,8 +1,26 @@
 "use client";
 
-import { useLayoutEffect, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { useLoading } from "./loading-provider";
+import { useLoading, useLocalLoading } from "./loading-provider";
+
+export function useLoadingInteraction() {
+  const loading = useLoading();
+  return useCallback((element: HTMLElement | null) => {
+    if (!element) return;
+    delete element.dataset.loadingInteraction;
+    loading?.check();
+  }, [loading]);
+}
+
+export function LoadingResultsStatus({ children }: { children: ReactNode }) {
+  const status = useLocalLoading();
+  return (
+    <span role="status">
+      {status === "idle" ? children : status === "slow" ? "Kết quả đang tải lâu hơn dự kiến…" : "Đang cập nhật danh sách…"}
+    </span>
+  );
+}
 
 export function LoadingBoundary({ children }: { children?: ReactNode }) {
   const loading = useLoading();

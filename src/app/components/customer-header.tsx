@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { usePathname } from "next/navigation";
@@ -22,7 +22,20 @@ function ActiveHeader({ accountControl }: { accountControl: ReactNode }) {
 function HeaderContent({ accountControl, pathname = "" }: { accountControl: ReactNode; pathname?: string }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const menuOpen = openPath === pathname;
+  const header = useRef<HTMLElement>(null);
+  const navigation = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (!(event.target instanceof Node) || header.current?.contains(event.target)) return;
+      if (navigation.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true });
+      setOpenPath(null);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [menuOpen]);
   const isIn = (root: string) => pathname === root || pathname.startsWith(root + "/");
   const links = [
     { label: "Trang chủ", href: "/", active: pathname === "/" },
@@ -35,10 +48,11 @@ function HeaderContent({ accountControl, pathname = "" }: { accountControl: Reac
   ];
 
   return (
-    <header className="tour-topbar" onKeyDown={(event) => {
+    <header className="tour-topbar" ref={header} onKeyDown={(event) => {
       if (event.key === "Escape" && menuOpen) {
+        event.preventDefault();
         setOpenPath(null);
-        toggle.current?.focus();
+        toggle.current?.focus({ preventScroll: true });
       }
     }}>
       <CustomerCornerOrnament className="customer-corner-ornament customer-corner-header-left" />
@@ -64,17 +78,23 @@ function HeaderContent({ accountControl, pathname = "" }: { accountControl: Reac
           aria-expanded={menuOpen}
           onClick={() => setOpenPath(menuOpen ? null : pathname)}
         >
-          <span>{menuOpen ? "Đóng" : "Menu"}</span>
+          <span className="customer-menu-label">
+            <span data-hidden={menuOpen || undefined}>Menu</span>
+            <span data-hidden={!menuOpen || undefined}>Đóng</span>
+          </span>
           <Icon name="caret-down" size="sm" />
         </button>
-        <nav aria-label="Điều hướng chính" className="tour-topnav" id="customer-primary-navigation" data-open={menuOpen}>
+        <nav aria-label="Điều hướng chính" className="tour-topnav" id="customer-primary-navigation" data-open={menuOpen} ref={navigation}>
           {links.map((link) => (
             <Link
               aria-current={link.active ? (link.href === pathname ? "page" : "location") : undefined}
               data-home-style={pathname === "/account/login" && link.href === "/" ? "" : undefined}
               href={link.href}
               key={link.label}
-              onClick={() => setOpenPath(null)}
+              onClick={() => {
+                if (menuOpen && pathname === link.href) toggle.current?.focus({ preventScroll: true });
+                setOpenPath(null);
+              }}
             >
               {link.label}
             </Link>

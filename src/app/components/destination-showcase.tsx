@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from "react";
-import { LoadingImage } from "./loading-image";
+import Image from "next/image";
 import { LoadingLink } from "./loading-navigation";
+import { useCustomerReveal } from "./use-customer-reveal";
 import styles from "./destination-showcase.module.css";
 
 const imagePath = "/banners/destination-showcase";
@@ -25,6 +26,9 @@ export function DestinationShowcase({ publicDestinations }: { publicDestinations
   const swiped = useRef(false);
   const [position, setPosition] = useState({ first: 0, direction: 1 });
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const showcase = useRef<HTMLElement>(null);
+  const intro = useCustomerReveal();
   const count = destinations.length;
 
   function move(direction: number) {
@@ -32,14 +36,16 @@ export function DestinationShowcase({ publicDestinations }: { publicDestinations
   }
 
   useEffect(() => {
-    if (focused) return;
+    if (focused || hovered) return;
 
     const autoplay = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const section = showcase.current;
+    let inView = !section || !("IntersectionObserver" in window);
     let timer: number | undefined;
 
     function restartAutoplay() {
       window.clearInterval(timer);
-      if (!autoplay.matches || document.hidden) return;
+      if (!autoplay.matches || document.hidden || !inView) return;
 
       timer = window.setInterval(() => {
         if (touchStart.current) return;
@@ -48,14 +54,20 @@ export function DestinationShowcase({ publicDestinations }: { publicDestinations
     }
 
     restartAutoplay();
+    const observer = !inView && section ? new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting);
+      restartAutoplay();
+    }) : null;
+    if (section) observer?.observe(section);
     autoplay.addEventListener("change", restartAutoplay);
     document.addEventListener("visibilitychange", restartAutoplay);
     return () => {
       window.clearInterval(timer);
+      observer?.disconnect();
       autoplay.removeEventListener("change", restartAutoplay);
       document.removeEventListener("visibilitychange", restartAutoplay);
     };
-  }, [count, focused]);
+  }, [count, focused, hovered]);
 
   function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
     const start = touchStart.current;
@@ -77,13 +89,14 @@ export function DestinationShowcase({ publicDestinations }: { publicDestinations
     <section
       aria-labelledby="destination-showcase-title"
       className={styles.showcase}
+      ref={showcase}
       onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
       <div className={styles.content}>
-        <div className={styles.intro}>
+        <div className={`${styles.intro} customer-reveal`} ref={intro}>
           <h2 id="destination-showcase-title">Khám phá Việt Nam</h2>
         </div>
         <div
@@ -91,6 +104,8 @@ export function DestinationShowcase({ publicDestinations }: { publicDestinations
           role="group"
           aria-label="Ảnh điểm đến"
           tabIndex={0}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+          onPointerLeave={() => setHovered(false)}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget) return;
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -121,7 +136,7 @@ export function DestinationShowcase({ publicDestinations }: { publicDestinations
               ?? available.find((item) => ` ${item.name} `.includes(` ${normalized} `));
             const card = (
               <>
-                <LoadingImage
+                <Image
                   alt=""
                   fill
                   sizes="(min-width: 108rem) 230px, (min-width: 56rem) 14vw, (min-width: 44rem) 22vw, 48vw"

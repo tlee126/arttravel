@@ -1,17 +1,21 @@
 "use client";
 
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
-import { useActionState, useMemo, useState } from "react";
+import { useLoadingInteraction } from "@/app/components/loading-signals";
+import { useActionState, useMemo, useRef, useState } from "react";
 import { TurnstileField } from "@/app/components/turnstile-field";
 import { submitScheduledTourBooking, type BookingFormState } from "@/app/actions/bookings";
 import { formatVnd, formatVndMinorUnits, priceToMinorUnits } from "@/lib/bookings/money";
 import type { TourPriceRule } from "@/lib/tours/domain";
-import { LoadingFormStatus } from "@/app/components/loading-signals";
 import { CustomerCornerOrnament } from "@/app/components/customer-decorations";
+import { CustomerSuccessDialog } from "@/app/components/customer-success-dialog";
 import { InfoIcon, MinusIcon, PlusIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
 
 const INITIAL_STATE: BookingFormState = {};
 const MAX_GROUP_QUANTITY = 2147483647;
+const bookingHistory = { href: "/account/bookings", label: "Xem booking của tôi" };
+const bookingSuccessTitle = "Yêu cầu đặt tour đã được ghi nhận";
+const bookingSuccessMessage = "ArtTravel sẽ liên hệ với bạn. Booking đang chờ xử lý và chưa được giữ chỗ.";
 
 export function ScheduledTourBookingForm({
   tourId,
@@ -24,7 +28,15 @@ export function ScheduledTourBookingForm({
   prices: TourPriceRule[];
   customer: { name: string; phone: string; email: string };
 }) {
-  const [state, formAction, isPending] = useActionState(submitScheduledTourBooking, INITIAL_STATE);
+  const ready = useLoadingInteraction();
+  const submitting = useRef(false);
+  const [state, formAction, isPending] = useActionState(async (previous: BookingFormState, data: FormData) => {
+    try {
+      return await submitScheduledTourBooking(previous, data);
+    } finally {
+      submitting.current = false;
+    }
+  }, INITIAL_STATE);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [selectionError, setSelectionError] = useState("");
 
@@ -50,24 +62,37 @@ export function ScheduledTourBookingForm({
 
   if (state.reference) {
     return (
-      <section aria-live="polite" className="tour-content-panel booking-confirmation" role="status">
-        <p className="tour-eyebrow">Đã tiếp nhận</p>
-        <h2>Yêu cầu đặt tour đã được ghi nhận</h2>
-        <p>ArtTravel sẽ liên hệ để kiểm tra và trao đổi tiếp. Booking hiện chưa được giữ chỗ hoặc xác nhận.</p>
-        <div className="booking-reference">
-          <span>Mã tham chiếu</span>
-          <strong>{state.reference}</strong>
-        </div>
-        <Link className="ui-button ui-button-primary" href="/tours">Quay lại danh sách tour</Link>
-      </section>
+      <>
+        <section className="tour-content-panel booking-confirmation">
+          <p className="tour-eyebrow">Đã tiếp nhận</p>
+          <h2>{bookingSuccessTitle}</h2>
+          <p>{bookingSuccessMessage}</p>
+          <div className="booking-reference">
+            <span>Mã tham chiếu</span>
+            <strong>{state.reference}</strong>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link className="ui-button ui-button-primary" href={bookingHistory.href}>{bookingHistory.label}</Link>
+            <Link className="ui-button ui-button-secondary" href="/tours">Quay lại danh sách tour</Link>
+          </div>
+        </section>
+        <CustomerSuccessDialog title={bookingSuccessTitle} message={bookingSuccessMessage} reference={state.reference} link={bookingHistory} />
+      </>
     );
   }
 
   return (
     <form
+      ref={ready}
+      data-loading-interaction="pending"
       action={formAction}
+      aria-busy={isPending}
       className="booking-form"
       onSubmit={(event) => {
+        if (submitting.current || isPending) {
+          event.preventDefault();
+          return;
+        }
         const hasSelectedGroup = Object.values(quantities).some((value) => {
           const quantity = Number(value);
           return value.trim() !== "" && Number.isSafeInteger(quantity) && quantity > 0;
@@ -75,10 +100,11 @@ export function ScheduledTourBookingForm({
         if (!hasSelectedGroup) {
           event.preventDefault();
           setSelectionError("Hãy nhập số lượng cho ít nhất một nhóm khách.");
+          return;
         }
+        submitting.current = true;
       }}
     >
-      <LoadingFormStatus />
       <input name="ma_tour" type="hidden" value={tourId} />
       <input name="ma_lich_khoi_hanh" type="hidden" value={departureId} />
 
@@ -196,7 +222,10 @@ export function ScheduledTourBookingForm({
         <p><InfoIcon aria-hidden="true" size={20} />Gửi yêu cầu chưa đồng nghĩa với giữ chỗ hoặc xác nhận tour.</p>
         <div className="ui-actions">
           <button className="ui-button ui-button-primary ui-button-lg" disabled={isPending} type="submit">
-            {isPending ? "Đang gửi…" : "Gửi yêu cầu đặt tour"}
+            <span className="booking-submit-label">
+              <span data-hidden={isPending || undefined}>Gửi yêu cầu đặt tour</span>
+              <span data-hidden={!isPending || undefined}>Đang gửi…</span>
+            </span>
           </button>
           <Link className="ui-button ui-button-secondary ui-button-lg" href={`/tours/${tourId}#lich-khoi-hanh`}>Hủy</Link>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { usePathname } from "next/navigation";
@@ -10,6 +10,7 @@ import { Icon, type IconName } from "@/app/components/ui-icon";
 import { INTERNAL_NAV_GROUPS, rolesCanSee } from "@/lib/auth/internal-navigation";
 import { INTERNAL_ROLE_LABELS, type InternalRole } from "@/lib/auth/roles";
 import { LoadingFormStatus } from "@/app/components/loading-signals";
+import { InternalSubmitButton } from "./internal-submit-button";
 
 type InternalUserDisplay = {
   fullName: string;
@@ -68,7 +69,8 @@ function getInternalCrumbs(pathname: string): BreadcrumbItem[] {
     { label: route.list, href: route.listHref },
   ];
   const tail = pathname.slice(route.root.length).split("/").filter(Boolean);
-  if (tail[0] === "new") crumbs.push({ label: route.create ?? "Tạo mới" });
+  if (pathname === "/internal/tours/import") crumbs.push({ label: "Nhập liệu nhanh" });
+  else if (tail[0] === "new") crumbs.push({ label: route.create ?? "Tạo mới" });
   else if (tail.length > 0) crumbs.push({ label: route.detail });
   return crumbs;
 }
@@ -90,9 +92,28 @@ export function InternalNavigation({
 }) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
   const menuOpen = openPath === pathname;
+  const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const accountMenu = useRef<HTMLDetailsElement>(null);
+  const accountSummary = useRef<HTMLElement>(null);
+  const accountDropdown = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (accountMenu.current) accountMenu.current.open = false;
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen && !accountOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || header.current?.contains(event.target)) return;
+      if (accountMenu.current) accountMenu.current.open = false;
+      setOpenPath(null);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [accountOpen, menuOpen]);
   const isDashboard = pathname === "/internal";
   const breadcrumbs = pathname === "/internal/change-password" && !canNavigate
     ? [{ label: "Đổi mật khẩu" }]
@@ -138,10 +159,17 @@ export function InternalNavigation({
 
   return (
     <div className="internal-app">
-      <header className="internal-header" onKeyDown={(event) => {
-        if (event.key === "Escape" && menuOpen) {
+      <header className="internal-header" ref={header} onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        if (accountMenu.current?.open) {
+          event.preventDefault();
+          accountMenu.current.open = false;
+          setAccountOpen(false);
+          accountSummary.current?.focus({ preventScroll: true });
+        } else if (menuOpen) {
+          event.preventDefault();
           setOpenPath(null);
-          toggle.current?.focus();
+          toggle.current?.focus({ preventScroll: true });
         }
       }}>
         <div className="internal-header-decoration" aria-hidden="true">
@@ -164,6 +192,7 @@ export function InternalNavigation({
               className="internal-sidebar-toggle"
               onClick={() => {
                 if (accountMenu.current) accountMenu.current.open = false;
+                setAccountOpen(false);
                 setOpenPath(menuOpen ? null : pathname);
               }}
               type="button"
@@ -174,9 +203,14 @@ export function InternalNavigation({
           ) : null}
           {user ? (
             <details ref={accountMenu} className="internal-account-menu" onToggle={(event) => {
-              if (event.currentTarget.open) setOpenPath(null);
+              const open = event.currentTarget.open;
+              if (open) setOpenPath(null);
+              else if (accountDropdown.current?.contains(document.activeElement)) {
+                accountSummary.current?.focus({ preventScroll: true });
+              }
+              setAccountOpen(open);
             }}>
-              <summary>
+              <summary ref={accountSummary}>
                 <span className="internal-account-avatar"><Icon name="user-circle" size="lg" /></span>
                 <span className="internal-account-identity">
                   <span>{user.fullName}</span>
@@ -184,20 +218,20 @@ export function InternalNavigation({
                 </span>
                 <Icon className="internal-disclosure-caret" name="caret-down" size="sm" />
               </summary>
-              <div className="internal-account-dropdown">
+              <div className="internal-account-dropdown" inert={!accountOpen} ref={accountDropdown}>
                 <p>{user.email}</p>
                 <p className="internal-account-roles">{roleLabel}</p>
                 {canNavigate ? <Link href="/internal/profile">Hồ sơ nhân viên</Link> : null}
                 <form action={signOut}>
                   <LoadingFormStatus />
-                  <button type="submit">Đăng xuất</button>
+                  <InternalSubmitButton>Đăng xuất</InternalSubmitButton>
                 </form>
               </div>
             </details>
           ) : null}
         </div>
         {canNavigate ? (
-          <nav aria-label="Điều hướng nội bộ" className="internal-mobile-navigation internal-navigation-groups" id="internal-mobile-navigation" data-open={menuOpen}>
+          <nav aria-label="Điều hướng nội bộ" className="internal-mobile-navigation internal-navigation-groups" id="internal-mobile-navigation" data-open={menuOpen} inert={!menuOpen}>
             {navigationGroups}
           </nav>
         ) : null}

@@ -6,6 +6,7 @@ import { getInternalAccess } from "@/lib/auth/internal-user";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { LoadingBoundary, LoadingFormStatus } from "@/app/components/loading-signals";
+import { resolveReportPeriod, todayInVietnam } from "@/lib/reports/period";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -48,12 +49,8 @@ async function InternalContent({ searchParams }: { searchParams: SearchParams })
   const { user } = access;
   const query = await searchParams;
   const accessDenied = query.access === "denied";
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    dateStyle: "short",
-    timeZone: "Asia/Ho_Chi_Minh",
-  }).format(new Date());
-  const from = (Array.isArray(query.from) ? query.from[0] : query.from) || `${today.slice(0, 7)}-01`;
-  const to = (Array.isArray(query.to) ? query.to[0] : query.to) || today;
+  const today = todayInVietnam();
+  const { from, to, invalid: invalidPeriod } = resolveReportPeriod(query.from, query.to, today);
 
   return (
     <main className="ui-page internal-dashboard-page">
@@ -63,6 +60,11 @@ async function InternalContent({ searchParams }: { searchParams: SearchParams })
         </p>
       ) : null}
 
+      {invalidPeriod ? (
+        <p className="internal-data-message" data-tone="warning" role="alert">
+          Khoảng ngày trên đường dẫn không hợp lệ. Đang hiển thị số liệu tháng này đến hôm nay.
+        </p>
+      ) : null}
       <DashboardSummary from={from} roles={user.roles} to={to} today={today} />
       <ReportExportLinks kind="reports" params={{ from, to }} />
     </main>

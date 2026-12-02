@@ -1,0 +1,251 @@
+.customer-layout {
+  --customer-spring: cubic-bezier(0.22, 0.8, 0.3, 1.06);
+  --customer-panel-motion: 170ms;
+}
+
+.customer-layout .tour-topbar .tour-topnav a {
+  position: relative;
+  text-decoration: none;
+}
+
+.customer-layout .tour-topnav a::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.15em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  scale: 0.65 1;
+  transition: opacity var(--motion-control) var(--motion-ease), scale var(--motion-control) var(--motion-ease);
+  pointer-events: none;
+  content: "";
+}
+
+.customer-layout .tour-topnav a:is(:focus-visible, [aria-current], [data-home-style])::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.customer-layout .customer-menu-label { display: inline-grid; }
+.customer-layout .customer-menu-label > span { grid-area: 1 / 1; }
+.customer-layout .customer-menu-label [data-hidden="true"] { visibility: hidden; }
+
+.customer-layout .customer-menu-toggle {
+  transition: var(--motion-background), var(--motion-border), var(--motion-scale);
+}
+
+.customer-layout .customer-menu-toggle svg {
+  transition: transform var(--motion-control) var(--motion-ease);
+}
+
+.customer-layout .customer-menu-toggle:active {
+  scale: 0.98;
+  transition-duration: 0s;
+}
+
+.customer-layout :is(.ui-field, input, textarea, select):not([type="checkbox"], [type="radio"]) {
+  transition: var(--motion-border), var(--motion-background);
+}
+
+.customer-layout .ui-field:not([aria-invalid="true"]):focus {
+  border-color: var(--focus-ring);
+}
+
+.customer-layout :is(.account-section-navigation, .customer-profile-history) a:not(.ui-button) {
+  transition: var(--motion-background), var(--motion-border), var(--motion-color);
+}
+
+.customer-layout :is(.account-section-navigation, .customer-profile-history) a:not(.ui-button):active {
+  opacity: 0.85;
+  transition-duration: 0s;
+}
+
+.customer-layout :is(.tour-search-field, .tour-detail-option) {
+  transition: var(--motion-border), var(--motion-background);
+}
+
+.customer-layout :is(.tour-itinerary-list, .group-tour-components) summary {
+  transition: var(--motion-background), var(--motion-color);
+}
+
+.customer-layout :is(.tour-itinerary-list, .group-tour-components) summary:active {
+  background-color: var(--surface-hover);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .customer-layout .tour-topnav a:hover::after { opacity: 1; scale: 1; }
+  .customer-layout :is(.tour-itinerary-list, .group-tour-components) summary:hover { background-color: var(--surface-subtle); }
+  .customer-layout .tour-search-tab:not(.is-active):hover::after {
+    background: linear-gradient(180deg, #fffdf9, var(--surface-hover));
+  }
+  .customer-layout .account-section-navigation a:hover { background-color: var(--surface-subtle); }
+  .customer-layout :is(.tour-search-field, .tour-detail-option):hover:not(:focus-within) {
+    border-color: var(--accent-bronze);
+  }
+}
+
+.customer-layout .tour-search-tab:active { opacity: 0.88; }
+
+@media (pointer: coarse) {
+  .customer-layout { --customer-panel-motion: 140ms; }
+
+  .customer-layout .tour-search-tab,
+  .customer-layout .tour-search-tab::before,
+  .customer-layout .tour-search-tab::after { transition-duration: var(--motion-control); }
+}
+
+@media (width < 48rem), (width < 68rem) and (orientation: landscape) and (height < 32rem) and (pointer: coarse) {
+  .customer-layout .tour-topnav {
+    position: absolute;
+    grid-area: auto;
+    inset-inline: 0;
+    top: 100%;
+    background: var(--brand-primary);
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
+    box-shadow: 0 6px 18px rgb(32 10 12 / 16%);
+  }
+
+  .customer-layout .tour-topnav a::after { inset-inline: 0.5rem; }
+  .customer-layout .tour-topnav[data-open="false"] { pointer-events: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .customer-layout .tour-topnav {
+      opacity: 0;
+      translate: 0 -5px;
+      transition: opacity var(--customer-panel-motion) var(--motion-ease),
+        translate var(--customer-panel-motion) var(--motion-ease);
+    }
+
+    .customer-layout .tour-topnav[data-open="true"] { opacity: 1; translate: none; }
+
+    @starting-style {
+      .customer-layout .tour-topnav[data-open="true"] { opacity: 0; translate: 0 -5px; }
+    }
+
+    @supports (interactivity: inert) and (transition-behavior: allow-discrete) {
+      .customer-layout .tour-topnav {
+        transition: opacity var(--customer-panel-motion) var(--motion-ease),
+          translate var(--customer-panel-motion) var(--motion-ease),
+          display var(--customer-panel-motion) allow-discrete;
+      }
+
+      .customer-layout .tour-topnav[data-open="false"] { interactivity: inert; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .customer-layout .customer-reveal[data-revealed] > :is(h2, p) {
+    animation: customer-copy-in 330ms var(--motion-ease) both;
+  }
+
+  .customer-layout .customer-reveal[data-revealed] > p { animation-delay: 45ms; }
+
+  @keyframes customer-copy-in {
+    from { opacity: 0.55; translate: 0 0.375rem; }
+    to { opacity: 1; translate: none; }
+  }
+
+  .customer-layout :is(.tour-itinerary-list details, details.group-tour-components)[open] > :not(summary) {
+    animation: customer-disclosure-in var(--motion-control) var(--motion-ease) both;
+  }
+
+  @keyframes customer-disclosure-in {
+    from { opacity: 0.85; }
+    to { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-layout :is(.customer-menu-toggle, .customer-menu-toggle svg, .ui-field, input, textarea, select,
+    .tour-search-field, .tour-detail-option, .tour-itinerary-list summary, .group-tour-components summary) {
+    transition: none;
+  }
+
+  .customer-layout .tour-topnav a::after { scale: none; transition: none; }
+  .customer-layout :is(.account-section-navigation, .customer-profile-history) a:not(.ui-button) { transition: none; }
+  .customer-layout .customer-menu-toggle:active { scale: none; opacity: 0.85; }
+  .customer-layout .tour-search-tab,
+  .customer-layout .tour-search-tab::before,
+  .customer-layout .tour-search-tab::after { transition: none; }
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  .customer-layout {
+    --customer-spring: linear(0, 0.68 35%, 0.96 58%, 1.035 77%, 1);
+  }
+}
+
+.customer-layout .scheduled-tour-card {
+  transition: var(--motion-border), var(--motion-shadow),
+    translate 220ms var(--customer-spring), scale 180ms var(--customer-spring);
+}
+
+.customer-layout .scheduled-tour-card:hover {
+  border-color: color-mix(in srgb, var(--accent-bronze) 32%, white);
+  box-shadow: 0 3px 9px rgb(32 43 41 / 8%);
+}
+
+.customer-layout .scheduled-tour-card-image > img {
+  transition: scale 300ms var(--motion-ease);
+}
+
+.customer-layout .scheduled-tour-card-title {
+  text-decoration: underline 0.06em transparent;
+  text-underline-offset: 0.17em;
+  transition: text-decoration-color var(--motion-control) var(--motion-ease);
+}
+
+.customer-layout .scheduled-tour-card:focus-visible .scheduled-tour-card-title {
+  text-decoration-color: var(--accent-bronze);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .customer-layout .scheduled-tour-card:hover {
+    border-color: color-mix(in srgb, var(--accent-bronze) 65%, white);
+    box-shadow: 0 7px 18px rgb(32 43 41 / 13%);
+    translate: 0 -3px;
+  }
+
+  .customer-layout .scheduled-tour-card:hover .scheduled-tour-card-image > img {
+    scale: 1.025;
+  }
+
+  .customer-layout .scheduled-tour-card:hover .scheduled-tour-card-title {
+    text-decoration-color: var(--accent-bronze);
+  }
+
+  .customer-layout .scheduled-tour-card-duration svg {
+    transition: translate var(--motion-control) var(--motion-ease);
+  }
+
+  .customer-layout .scheduled-tour-card:hover .scheduled-tour-card-duration svg {
+    translate: 1px 0;
+  }
+}
+
+.customer-layout .scheduled-tour-card:active {
+  scale: 0.987;
+  translate: none;
+  transition-duration: 0s;
+}
+
+@media (pointer: coarse) {
+  .customer-layout .scheduled-tour-card { transition-duration: 130ms; }
+  .customer-layout .scheduled-tour-card:active { scale: 0.993; transition-duration: 0s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-layout :is(.scheduled-tour-card, .scheduled-tour-card-title, .scheduled-tour-card-image > img) {
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+
+  .customer-layout .scheduled-tour-card:active {
+    scale: none;
+    box-shadow: inset 0 0 0 1px var(--accent-bronze);
+  }
+}
+

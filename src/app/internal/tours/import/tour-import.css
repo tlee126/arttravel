@@ -1,0 +1,91 @@
+.internal-app .tour-import-step {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+  padding: clamp(0.875rem, 3vw, 1.5rem);
+  min-width: 0;
+}
+
+.internal-app .tour-import-drop {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-card);
+  padding: 1rem;
+  background: var(--surface-subtle);
+  transition: var(--motion-border), var(--motion-background);
+}
+
+.internal-app .tour-import-drop[data-drag="true"] {
+  border-color: var(--focus-ring);
+  background: var(--surface-hover);
+}
+
+.internal-app .tour-import-counts,
+.internal-app .tour-import-guide-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.internal-app .tour-import-counts > div,
+.internal-app .tour-import-guide-columns > section,
+.internal-app .tour-import-preview {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0.75rem;
+}
+
+.internal-app .tour-import-counts dd { font-weight: 650; }
+.internal-app .tour-import-preview summary { cursor: pointer; }
+.internal-app .tour-import-preview h3 { margin-block-start: 0.75rem; }
+.internal-app .tour-import-preview ul { list-style: disc; padding-inline-start: 1.25rem; }
+.internal-app .tour-import-page .ui-table { min-width: 42rem; }
+
+.internal-app .tour-import-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(44rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 0 12px 36px rgb(32 43 41 / 16%);
+}
+
+.internal-app .tour-import-dialog[open] { display: grid; gap: 0.875rem; }
+.internal-app .tour-import-dialog::backdrop { background: rgb(18 28 26 / 58%); }
+.internal-app .tour-import-dialog:not([open]),
+.internal-app .tour-import-dialog:not([open])::backdrop { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .internal-app .tour-import-dialog {
+    opacity: 0;
+    translate: 0 4px;
+    transition: opacity var(--internal-panel-duration) var(--motion-ease),
+      translate var(--internal-panel-duration) var(--motion-ease);
+  }
+  .internal-app .tour-import-dialog[open] { opacity: 1; translate: none; }
+  @starting-style {
+    .internal-app .tour-import-dialog[open] { opacity: 0; translate: 0 4px; }
+  }
+  @supports (transition-behavior: allow-discrete) {
+    .internal-app .tour-import-dialog {
+      transition: opacity var(--internal-panel-duration) var(--motion-ease),
+        translate var(--internal-panel-duration) var(--motion-ease),
+        display var(--internal-panel-duration) allow-discrete,
+        overlay var(--internal-panel-duration) allow-discrete;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .internal-app .tour-import-drop { transition: none; }
+}

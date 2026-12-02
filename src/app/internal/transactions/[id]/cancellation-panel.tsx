@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { decideServiceCancellationAction, recordServiceRefundAction, requestServiceCancellationAction } from "@/app/actions/cancellations";
 import { formatDateTime, formatVnd } from "@/lib/transactions/format";
 import type { CancellationCase, CancellationPermissions } from "@/lib/transactions/types";
+import { InternalSubmitButton } from "@/app/internal/internal-submit-button";
 import { LoadingFormStatus } from "@/app/components/loading-signals";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -74,7 +75,7 @@ export function CancellationPanel({
                       <label className="grid gap-1 text-sm font-medium">Ghi chú <span className="font-normal text-zinc-500">(không bắt buộc)</span>
                         <textarea className="ui-field min-h-16 py-2 font-normal" maxLength={2000} name="ghi_chu_phe_duyet" />
                       </label>
-                      <button className="min-h-10 justify-self-start rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white hover:bg-emerald-700" type="submit">Duyệt, hủy có hiệu lực và giải phóng chỗ</button>
+                      <InternalSubmitButton className="min-h-10 justify-self-start rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white hover:bg-emerald-700">Duyệt, hủy có hiệu lực và giải phóng chỗ</InternalSubmitButton>
                     </form>
                     <form action={decideServiceCancellationAction} className="grid content-start gap-3 rounded-lg bg-zinc-50 p-3">
                       <LoadingFormStatus />
@@ -85,7 +86,7 @@ export function CancellationPanel({
                       <label className="grid gap-1 text-sm font-medium">Lý do từ chối <span className="font-normal text-zinc-500">(bắt buộc)</span>
                         <textarea className="ui-field min-h-16 py-2 font-normal" maxLength={2000} name="ghi_chu_phe_duyet" required />
                       </label>
-                      <button className="ui-button ui-button-danger justify-self-start border-red-300 text-sm font-semibold text-red-900 hover:bg-red-50" type="submit">Từ chối, giữ nguyên booking và chỗ</button>
+                      <InternalSubmitButton className="ui-button ui-button-danger justify-self-start border-red-300 text-sm font-semibold text-red-900 hover:bg-red-50">Từ chối, giữ nguyên booking và chỗ</InternalSubmitButton>
                     </form>
                   </div>
                 ) : null}
@@ -128,7 +129,7 @@ export function CancellationPanel({
                     <label className="grid gap-1 text-sm font-medium sm:col-span-2">Ghi chú <span className="font-normal text-zinc-500">(nếu có)</span>
                       <textarea className="ui-field min-h-16 py-2 font-normal" maxLength={2000} name="ghi_chu_hoan" />
                     </label>
-                    <button className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 sm:col-span-2" type="submit">Ghi nhận tiền đã hoàn</button>
+                    <InternalSubmitButton className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 sm:col-span-2">Ghi nhận tiền đã hoàn</InternalSubmitButton>
                   </form>
                 ) : null}
                 {item.trang_thai_xu_ly === "DA_HUY" && remainingRefund === BigInt(0) ? <p className="mt-3 text-sm text-zinc-600">Không còn số tiền được duyệt để hoàn.</p> : null}
@@ -153,7 +154,7 @@ export function CancellationPanel({
             <label className="grid gap-1 text-sm font-medium">Ghi chú <span className="font-normal text-zinc-500">(nếu có)</span>
               <input className="ui-field" maxLength={2000} name="ghi_chu" />
             </label>
-            <button className="ui-button ui-button-secondary justify-self-start border-amber-700 text-sm font-semibold text-amber-950 hover:bg-amber-50 sm:col-span-2" type="submit">Gửi ADMIN xem xét</button>
+            <InternalSubmitButton className="ui-button ui-button-secondary justify-self-start border-amber-700 text-sm font-semibold text-amber-950 hover:bg-amber-50 sm:col-span-2">Gửi ADMIN xem xét</InternalSubmitButton>
           </form>
         </details>
       ) : null}

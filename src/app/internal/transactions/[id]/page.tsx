@@ -14,6 +14,7 @@ import { allocateUnallocatedPaymentReceiptAction, cancelTransactionInstallmentAc
 import { PaymentBadge } from "../payment-badge";
 import { CancellationPanel } from "./cancellation-panel";
 import { operationPath } from "@/lib/operations/types";
+import { InternalSubmitButton } from "@/app/internal/internal-submit-button";
 import { LoadingBoundary, LoadingFormStatus } from "@/app/components/loading-signals";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -163,7 +164,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
             <label className="grid gap-1 text-sm font-medium" htmlFor="payment-terms">Điều khoản thanh toán
               <textarea className="ui-field min-h-24 py-2 font-normal" defaultValue={row.dieu_khoan_thanh_toan ?? ""} id="payment-terms" maxLength={2000} name="dieu_khoan_thanh_toan" />
             </label>
-            <button className="ui-button ui-button-secondary justify-self-start text-sm font-semibold text-zinc-800 hover:bg-zinc-100" type="submit">Lưu điều khoản</button>
+            <InternalSubmitButton className="ui-button ui-button-secondary justify-self-start text-sm font-semibold text-zinc-800 hover:bg-zinc-100">Lưu điều khoản</InternalSubmitButton>
           </form>
         ) : <p className="mt-4 whitespace-pre-wrap rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700">{row.dieu_khoan_thanh_toan || "Chưa có điều khoản thanh toán."}</p>}
 
@@ -206,7 +207,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
                           <label className="grid gap-1 text-sm font-medium" htmlFor={"installment-note-" + item.ma_ky_thanh_toan}>Ghi chú <span className="font-normal text-zinc-500">(nếu có)</span>
                             <input className="ui-field font-normal" defaultValue={item.ghi_chu ?? ""} id={"installment-note-" + item.ma_ky_thanh_toan} maxLength={2000} name="ghi_chu_ky" />
                           </label>
-                          <button className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 col-span-full" type="submit">Lưu kỳ</button>
+                          <InternalSubmitButton className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 col-span-full">Lưu kỳ</InternalSubmitButton>
                         </form>
                       </details>
                       {!item.co_khoan_thu ? (
@@ -214,7 +215,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
                           <LoadingFormStatus />
                           <input name="ma_giao_dich" type="hidden" value={row.ma_giao_dich} />
                           <input name="ma_ky_thanh_toan" type="hidden" value={item.ma_ky_thanh_toan} />
-                          <button className="ui-button ui-button-danger border-red-300 text-sm font-semibold text-red-900 hover:bg-red-50" type="submit">Hủy kỳ</button>
+                          <InternalSubmitButton className="ui-button ui-button-danger border-red-300 text-sm font-semibold text-red-900 hover:bg-red-50">Hủy kỳ</InternalSubmitButton>
                         </form>
                       ) : null}
                     </div>
@@ -241,7 +242,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
                 <label className="grid gap-1 text-sm font-medium" htmlFor="new-installment-note">Ghi chú <span className="font-normal text-zinc-500">(nếu có)</span>
                   <input className="ui-field font-normal" id="new-installment-note" maxLength={2000} name="ghi_chu_ky" />
                 </label>
-                <button className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 sm:col-span-2" type="submit">Tạo kỳ thanh toán</button>
+                <InternalSubmitButton className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 sm:col-span-2">Tạo kỳ thanh toán</InternalSubmitButton>
               </form>
             </details>
           ) : null}
@@ -278,7 +279,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
               <input className="mt-1" name="xac_nhan_khoan_thu_khac" type="checkbox" />
               <span>Nếu hệ thống báo có khả năng trùng, tôi đã đối chiếu lịch sử và xác nhận đây là khoản thu khác (ví dụ một chứng từ được chia cho nhiều kỳ).</span>
             </label>
-            <button className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 sm:col-span-2" type="submit">Ghi nhận, chờ xác minh</button>
+            <InternalSubmitButton className="ui-button ui-button-primary justify-self-start text-sm font-semibold text-white hover:bg-zinc-700 sm:col-span-2">Ghi nhận, chờ xác minh</InternalSubmitButton>
           </form>
         </section>
       ) : null}
@@ -317,7 +318,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
                         {activeInstallments.map((item) => <option key={item.ma_ky_thanh_toan} value={item.ma_ky_thanh_toan}>{item.so_thu_tu_ky}. {item.ten_ky_thanh_toan} — còn {formatVnd(item.so_tien_con_lai)}</option>)}
                       </select>
                     </label>
-                    <button className="ui-button ui-button-secondary border-teal-800 text-sm font-semibold text-teal-900 hover:bg-teal-50" type="submit">Phân bổ</button>
+                    <InternalSubmitButton className="ui-button ui-button-secondary border-teal-800 text-sm font-semibold text-teal-900 hover:bg-teal-50">Phân bổ</InternalSubmitButton>
                   </form>
                 ) : null}
                 {canRecordReceipts && receipt.trang_thai_xac_minh === "CHO_XAC_MINH" ? (
@@ -325,7 +326,7 @@ async function TransactionDetailContent({ params, searchParams }: { params: Prom
                     <LoadingFormStatus />
                     <input name="ma_giao_dich" type="hidden" value={row.ma_giao_dich} />
                     <input name="ma_khoan_thu" type="hidden" value={receipt.ma_khoan_thu} />
-                    <button className="ui-button ui-button-secondary border-emerald-700 text-sm font-semibold text-emerald-900 hover:bg-emerald-50" type="submit">Xác minh khoản thu</button>
+                    <InternalSubmitButton className="ui-button ui-button-secondary border-emerald-700 text-sm font-semibold text-emerald-900 hover:bg-emerald-50">Xác minh khoản thu</InternalSubmitButton>
                   </form>
                 ) : null}
               </article>

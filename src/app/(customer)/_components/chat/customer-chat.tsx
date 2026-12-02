@@ -19,6 +19,7 @@ type Message = { id: number; from: "customer" | "assistant"; text: string; links
 export function CustomerChat() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [pending, setPending] = useState(false);
@@ -31,6 +32,8 @@ export function CustomerChat() {
   const dismiss = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
+  const savedScrollTop = useRef(0);
+  const lastScrollContent = useRef({ messages, pending });
 
   function clear() {
     epoch.current++;
@@ -61,6 +64,11 @@ export function CustomerChat() {
   useEffect(() => {
     const list = transcript.current;
     if (!open || !list) return;
+    if (lastScrollContent.current.messages === messages && lastScrollContent.current.pending === pending) {
+      list.scrollTop = savedScrollTop.current;
+      return;
+    }
+    lastScrollContent.current = { messages, pending };
     const last = list.querySelector('[role="log"]')?.lastElementChild;
     if (!pending && last && last.getBoundingClientRect().height > list.clientHeight) {
       list.scrollTop += last.getBoundingClientRect().top - list.getBoundingClientRect().top;
@@ -70,6 +78,7 @@ export function CustomerChat() {
   }, [open, messages, pending]);
 
   function close(restoreFocus = true) {
+    savedScrollTop.current = transcript.current?.scrollTop ?? 0;
     setOpen(false);
     if (restoreFocus) launcher.current?.focus({ preventScroll: true });
   }
@@ -116,13 +125,19 @@ export function CustomerChat() {
 
   return (
     <aside className={styles.widget} data-form-page={formPage || undefined} aria-label="Hỗ trợ ArtTravel">
-      {open ? (
+      {hasOpened ? (
         <section
           id="arttravel-chat-panel"
           role="dialog"
           aria-labelledby="arttravel-chat-title"
           className={styles.panel}
-          onKeyDown={(event) => { if (event.key === "Escape") close(); }}
+          hidden={!open}
+          inert={!open}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            close();
+          }}
         >
           <header className={styles.header}>
             <h2 id="arttravel-chat-title">
@@ -178,9 +193,15 @@ export function CustomerChat() {
         type="button"
         className={styles.launcher}
         aria-expanded={open}
-        aria-controls={open ? "arttravel-chat-panel" : undefined}
+        aria-controls={hasOpened ? "arttravel-chat-panel" : undefined}
         aria-label={open ? "Đóng ArtTravel Assistant" : "Mở ArtTravel Assistant"}
-        onClick={() => open ? close() : setOpen(true)}
+        onClick={() => {
+          if (open) close();
+          else {
+            setHasOpened(true);
+            setOpen(true);
+          }
+        }}
       >
         {open ? <Image src={dragon} alt="" width={76} height={76} unoptimized /> : <Icon name="chat" size="lg" />}
       </button>

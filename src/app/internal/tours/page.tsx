@@ -9,11 +9,12 @@ import {
   PUBLICATION_LABELS,
   TOUR_PUBLICATION,
 } from "@/lib/tours/domain";
-import { LoadingBoundary } from "@/app/components/loading-signals";
+import { LoadingBoundary, LoadingResultsStatus } from "@/app/components/loading-signals";
+import { TourImportGuide } from "./import/guide-dialog";
 
 export default function AdminToursPage({ searchParams }: ListPageProps) {
   return (
-    <Suspense fallback={<LoadingBoundary><p className="tour-inline-empty">Đang tải danh mục quản trị…</p></LoadingBoundary>}>
+    <Suspense fallback={<LoadingBoundary><p className="tour-inline-empty"><LoadingResultsStatus>Đang tải danh mục quản trị…</LoadingResultsStatus></p></LoadingBoundary>}>
       <AdminToursContent searchParams={searchParams} />
     </Suspense>
   );
@@ -40,12 +41,13 @@ async function AdminToursContent({ searchParams }: ListPageProps) {
           </p>
         </div>
         {canManage ? (
-          <Link className="ui-button ui-button-primary" href="/internal/tours/new">
-            Tạo chương trình
-          </Link>
+          <div className="ui-actions">
+            <TourImportGuide entry />
+            <Link className="ui-button ui-button-primary" href="/internal/tours/new">Tạo chương trình</Link>
+          </div>
         ) : null}
       </section>
-      <CatalogSearch basePath="/internal/tours" query={filter} label="Tên tour hoặc điểm đến" />
+      <CatalogSearch basePath="/internal/tours" query={filter} label="Tên tour hoặc điểm đến" trackInteraction />
       {!error ? <ReportExportLinks kind="tours" params={params} /> : null}
 
       {error ? (
@@ -55,7 +57,7 @@ async function AdminToursContent({ searchParams }: ListPageProps) {
       <section aria-label="Danh sách chương trình" className="tour-admin-list">
         <div className="tour-results-heading">
           <h2>Chương trình tour</h2>
-          <span>{pagination.total} chương trình</span>
+          <LoadingResultsStatus>{pagination.total} chương trình</LoadingResultsStatus>
         </div>
         {pagination.total === 0 ? (
           <div className="tour-empty">

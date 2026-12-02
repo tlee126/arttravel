@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useActionState } from "react";
 import { EnvelopeIcon, PhoneIcon, UserIcon } from "@phosphor-icons/react";
 import { AuthPasswordField } from "@/app/components/auth-password-field";
+import { CustomerSuccessDialog } from "@/app/components/customer-success-dialog";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import {
   completeCustomerProfileAction,
@@ -100,6 +101,7 @@ export function CustomerRegisterForm({ returnTo }: { returnTo: string }) {
       <AuthPasswordField autoComplete="new-password" id="customer-register-password-confirmation" label="Nhập lại mật khẩu" maxLength={128} minLength={12} name="password_confirmation" required />
       <ActionMessages state={state} />
       <button className={`${buttonClass} ui-button-lg`} disabled={pending} type="submit">{pending ? "Đang tạo tài khoản…" : "Tạo tài khoản"}</button>
+      {!pending && state?.success && <CustomerSuccessDialog title="Đã nhận yêu cầu đăng ký" message="Hãy mở email xác minh để hoàn tất tạo hồ sơ khách hàng." />}
     </form>
   );
 }

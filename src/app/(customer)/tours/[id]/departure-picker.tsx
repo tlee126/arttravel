@@ -4,7 +4,7 @@ import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank"
 import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import { useLoadingInteraction } from "@/app/components/loading-signals";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   DEPARTURE_STATUS_LABELS,
   formatVnd,
@@ -33,8 +33,15 @@ const departureTime = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
 });
 
+// The server renders the options before React can synchronize the radio, price and booking link.
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function DeparturePicker({ options, tourId }: { options: DepartureOption[]; tourId: string }) {
   const ready = useLoadingInteraction();
+  const hydrated = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
+  const isPreparingSelection = options.length > 0 && !hydrated;
   const [selectedId, setSelectedId] = useState<string>();
   const selected = options.find(({ departure }) => departure.ma_lich_khoi_hanh === selectedId)
     ?? options.find(({ canBook }) => canBook)
@@ -49,7 +56,7 @@ export function DeparturePicker({ options, tourId }: { options: DepartureOption[
       <h2 id="tour-booking-title">Đặt tour</h2>
       {selected ? (
         <>
-          <fieldset className="tour-detail-departures">
+          <fieldset aria-busy={isPreparingSelection || undefined} className="tour-detail-departures" disabled={isPreparingSelection}>
             <legend>Chọn lịch khởi hành</legend>
             <div className="tour-detail-options">
               {options.map(({ departure }) => {
@@ -101,7 +108,7 @@ export function DeparturePicker({ options, tourId }: { options: DepartureOption[
         <p className="tour-detail-booking-note">Hiện chưa có lịch khởi hành sắp tới.</p>
       )}
 
-      {selected?.canBook ? (
+      {hydrated && selected?.canBook ? (
         <Link
           className="ui-button ui-button-primary tour-detail-book-button"
           href={`/tours/${tourId}/booking?departure=${selected.departure.ma_lich_khoi_hanh}`}
@@ -110,7 +117,7 @@ export function DeparturePicker({ options, tourId }: { options: DepartureOption[
         </Link>
       ) : (
         <button className="ui-button ui-button-primary tour-detail-book-button" disabled type="button">
-          <CalendarBlankIcon aria-hidden="true" size="1.25em" />Đặt tour ngay
+          <CalendarBlankIcon aria-hidden="true" size="1.25em" />{isPreparingSelection ? "Đang tải lựa chọn…" : "Đặt tour ngay"}
         </button>
       )}
     </aside>

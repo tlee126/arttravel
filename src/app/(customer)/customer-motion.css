@@ -80,8 +80,11 @@
     background: linear-gradient(180deg, #fffdf9, var(--surface-hover));
   }
   .customer-layout .account-section-navigation a:hover { background-color: var(--surface-subtle); }
-  .customer-layout :is(.tour-search-field, .tour-detail-option):hover:not(:focus-within) {
+  .customer-layout .tour-search-field:hover:not(:focus-within) {
     border-color: var(--accent-bronze);
+  }
+  .customer-layout .tour-detail-option:hover:has(input:enabled:not(:checked)) {
+    background-color: var(--surface-hover);
   }
 }
 

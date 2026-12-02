@@ -158,7 +158,10 @@ export async function customerSignUpAction(
   if (error) {
     return { error: "Chưa thể tạo tài khoản. Hãy kiểm tra thông tin hoặc thử lại sau." };
   }
-  if (data.session) redirect(customerProfileCompletionUrl(returnTo));
+  if (data.session) {
+    const completionUrl = customerProfileCompletionUrl(returnTo);
+    redirect(`${completionUrl}${completionUrl.includes("?") ? "&" : "?"}status=registered`);
+  }
 
   return {
     success: "Đã nhận yêu cầu đăng ký. Hãy mở email xác minh để hoàn tất tạo hồ sơ khách hàng.",

@@ -5,6 +5,7 @@ import { CustomerChat } from "./_components/chat/customer-chat";
 import { CustomerLandscapeBackground } from "@/app/components/customer-landscape-background";
 import { CustomerFooter } from "@/app/components/customer-footer";
 import { CustomerHeader } from "@/app/components/customer-header";
+import "./customer-motion.css";
 
 export default function CustomerLayout({ children }: { children: ReactNode }) {
   return (

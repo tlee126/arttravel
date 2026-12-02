@@ -47,7 +47,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
     if (filters.id) {
       if (!isUuid(filters.id)) return errorResponse("Mã hồ sơ không hợp lệ.", 400);
       await exportRecord(book, type, filters.id, filters.loai, access.user.roles);
-    } else if (type === "reports") await exportReports(book, reportFilters(filters), rolesCanSee(access.user.roles, ["ADMIN", "SALES", "ACCOUNTING"]));
+    } else if (type === "reports") await exportReports(book, reportFilters(filters));
     else if (type === "transactions") await exportTransactions(book, transactionFilters(filters));
     else if (type === "operations") await exportOperations(book, operationFilters(filters, access.user.roles.includes("ADMIN")));
     else await exportList(book, type, filters, access.user.roles);

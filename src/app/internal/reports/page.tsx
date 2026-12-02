@@ -1,3 +1,4 @@
+import { formatReportDate, todayInVietnam } from "@/lib/reports/period";
 import { ReportExportLinks } from "@/app/components/report-export-links";
 import { Suspense } from "react";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
@@ -26,37 +27,36 @@ async function ReportsContent({ searchParams }: { searchParams: SearchParams }) 
   if (access.status === "password_change_required") redirect("/internal/change-password");
   if (access.status !== "allowed") redirect("/internal?access=denied");
   const params = await searchParams;
-  const { from, to, bucket } = reportFilters(params);
+  const today = todayInVietnam();
+  const { from, to, bucket, invalid } = reportFilters(params, today);
   const canSeeTrendFinance = rolesCanSee(access.user.roles, ["ADMIN", "ACCOUNTING"]);
   const canSeeTrendBusiness = rolesCanSee(access.user.roles, ["ADMIN", "SALES"]);
   const canSeeTrend = canSeeTrendFinance || canSeeTrendBusiness;
-  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
   const presets = trendPresets(today);
-  const range = from && to ? { from, to, bucket } as const : presets[0];
-  const [{ summary, error }, series, defaultTrend] = await Promise.all([
+  const range = { from, to, bucket };
+  const [{ summary, error }, series] = await Promise.all([
     getInternalDashboardSummary(from, to),
-    from && to ? getBusinessTimeSeries(from, to, bucket) : null,
-    canSeeTrend && !(from && to) ? getBusinessTimeSeries(range.from, range.to, range.bucket) : null,
+    getBusinessTimeSeries(from, to, bucket),
   ]);
-  const trend = series ?? defaultTrend;
-  const columns = series ? reportColumns(series.periods) : [];
+  const columns = reportColumns(series.periods);
 
   return (
     <main className="ui-page">
       <header className="ui-page-heading"><p className="text-xs font-semibold uppercase tracking-wide text-teal-800">{access.user.roles.join(" · ")}</p><h1 className="mt-2 font-semibold">Báo cáo theo vai trò</h1></header>
-      <LoadingSearchForm className="ui-filters" method="get">
-        <label className="grid gap-1 text-sm font-medium">Từ ngày<input className="ui-field" type="date" name="from" defaultValue={from} /></label>
-        <label className="grid gap-1 text-sm font-medium">Đến ngày<input className="ui-field" type="date" name="to" defaultValue={to} /></label>
+      <LoadingSearchForm className="ui-filters" method="get" action="/internal/reports">
+        <label className="grid gap-1 text-sm font-medium">Từ ngày<input className="ui-field" name="from" defaultValue={formatReportDate(from)} placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxLength={10} required /></label>
+        <label className="grid gap-1 text-sm font-medium">Đến ngày<input className="ui-field" name="to" defaultValue={formatReportDate(to)} placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxLength={10} required /></label>
         <label className="grid gap-1 text-sm font-medium">Nhóm theo<select className="ui-field" name="group" defaultValue={bucket}><option value="month">Tháng</option><option value="quarter">Quý</option><option value="year">Năm</option></select></label>
         <button className="ui-button ui-button-primary text-sm font-semibold text-white" type="submit">Lọc khoảng thời gian</button>
-        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-900 underline" href="/internal/reports">Xóa lọc</Link>
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-900 underline" href="/internal/reports">Về tháng này</Link>
       </LoadingSearchForm>
-      {!error && !trend?.error ? <ReportExportLinks kind="reports" params={params} /> : null}
-      {canSeeTrend && trend ? (
-        <ReportTrend business={canSeeTrendBusiness} error={trend.error} finance={canSeeTrendFinance} periods={trend.periods} presets={presets} range={range} />
+      {invalid ? <p role="alert" className="internal-data-message" data-tone="warning">Khoảng ngày không hợp lệ. Đang hiển thị số liệu tháng này đến hôm nay.</p> : null}
+      {!error && !series.error ? <ReportExportLinks kind="reports" params={{ from, to, group: bucket }} /> : null}
+      {canSeeTrend ? (
+        <ReportTrend business={canSeeTrendBusiness} error={series.error} finance={canSeeTrendFinance} periods={series.periods} presets={presets} range={range} />
       ) : null}
-      {!canSeeTrend && series?.error ? <p className="mt-4 text-sm text-red-900" role="alert">{series.error}</p> : null}
-      {series?.periods.length ? (
+      {!canSeeTrend && series.error ? <p className="mt-4 text-sm text-red-900" role="alert">{series.error}</p> : null}
+      {series.periods.length ? (
         <section className="ui-panel mt-5 p-5">
           <h2 className="text-lg font-semibold">Kết quả theo kỳ</h2>
           {series.periods.some((period) => period.finance) ? <TransactionValueChart periods={series.periods} /> : null}
@@ -67,7 +67,7 @@ async function ReportsContent({ searchParams }: { searchParams: SearchParams }) 
                 {columns.map(({ label }) => <th key={label} scope="col">{label}</th>)}
               </tr></thead>
               <tbody>{series.periods.map((period) => <tr key={period.bucket}>
-                <th scope="row">{period.from} đến {period.to}</th>
+                <th scope="row">{formatReportDate(period.from)} đến {formatReportDate(period.to)}</th>
                 {columns.map(({ label, value }) => <td key={label}>{value(period) ?? "—"}</td>)}
               </tr>)}</tbody>
             </table>

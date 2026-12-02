@@ -1,13 +1,13 @@
 "use client";
 
 import { WarningCircleIcon } from "@phosphor-icons/react";
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useId, useRef, useState, type ComponentPropsWithRef } from "react";
 import { EMAIL_ERROR, PHONE_ERROR, normalizePhone, validEmail } from "@/lib/contact-validation";
 import styles from "./contact-validation-form.module.css";
 
 const contactNames = ["phone", "so_dien_thoai", "email"];
 
-type Props = ComponentPropsWithoutRef<"form"> & {
+type Props = ComponentPropsWithRef<"form"> & {
   error?: string | null;
   submitError?: string;
 };

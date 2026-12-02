@@ -11,6 +11,7 @@ import {
 import type { PublicServicePackage, ServiceType } from "@/lib/services/types";
 import { LoadingFormStatus } from "@/app/components/loading-signals";
 import { CustomerCornerOrnament } from "@/app/components/customer-decorations";
+import { CustomerSuccessDialog } from "@/app/components/customer-success-dialog";
 import { InfoIcon, UserIcon } from "@phosphor-icons/react";
 
 export function ServiceRequestForm({
@@ -57,18 +58,25 @@ export function ServiceRequestForm({
 
   if (state.reference) {
     return (
-      <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8" role="status">
-        <p className="text-sm font-semibold text-emerald-800">Đã gửi yêu cầu</p>
-        <h2 className="mt-2 text-2xl font-semibold text-emerald-950">ArtTravel sẽ liên hệ với bạn</h2>
-        <p className="mt-3 text-sm text-emerald-900">Mã tham chiếu của bạn:</p>
-        <p className="mt-1 break-all font-mono text-lg font-bold text-emerald-950">{state.reference}</p>
-        <p className="mt-3 text-sm leading-6 text-emerald-900">
-          Yêu cầu này chưa phải báo giá hoặc xác nhận dịch vụ.
-        </p>
-        <Link className="mt-5 inline-flex font-semibold text-emerald-900 underline" href="/services">
-          Quay lại danh mục dịch vụ
-        </Link>
-      </section>
+      <>
+        <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
+          <p className="text-sm font-semibold text-emerald-800">Đã gửi yêu cầu</p>
+          <h2 className="mt-2 text-2xl font-semibold text-emerald-950">ArtTravel sẽ liên hệ với bạn</h2>
+          <p className="mt-3 text-sm text-emerald-900">Mã tham chiếu của bạn:</p>
+          <p className="mt-1 break-all font-mono text-lg font-bold text-emerald-950">{state.reference}</p>
+          <p className="mt-3 text-sm leading-6 text-emerald-900">
+            Yêu cầu này chưa phải báo giá hoặc xác nhận dịch vụ.
+          </p>
+          <Link className="mt-5 inline-flex font-semibold text-emerald-900 underline" href="/services">
+            Quay lại danh mục dịch vụ
+          </Link>
+        </section>
+        <CustomerSuccessDialog
+          title={isGroupTour ? "Đã gửi yêu cầu tour đoàn" : "Đã gửi yêu cầu sự kiện"}
+          message="ArtTravel sẽ liên hệ để trao đổi về yêu cầu của bạn."
+          reference={state.reference}
+        />
+      </>
     );
   }
 

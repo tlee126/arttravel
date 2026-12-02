@@ -210,10 +210,20 @@
   border-radius: var(--radius-control);
   color: #87561e;
   cursor: pointer;
+  transition: var(--motion-background);
 }
 
-.tour-booking-page .booking-quantity button:not(:disabled):hover {
-  background: var(--surface-hover);
+.tour-booking-page .booking-quantity button:enabled:active {
+  background-color: var(--surface-hover);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-booking-page .booking-quantity button:enabled:hover { background-color: var(--surface-hover); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-booking-page .booking-quantity button { transition: none; }
 }
 
 .tour-booking-page .booking-quantity .ui-field {
@@ -309,6 +319,18 @@
 
 .tour-booking-page .booking-submit-row .ui-actions {
   gap: 0.75rem;
+}
+
+.booking-submit-label {
+  display: inline-grid;
+}
+
+.booking-submit-label > span {
+  grid-area: 1 / 1;
+}
+
+.booking-submit-label > [data-hidden="true"] {
+  visibility: hidden;
 }
 
 .customer-layout:has(> .tour-booking-page) .customer-cloud-image {

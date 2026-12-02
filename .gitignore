@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+
+# Supabase local link and generated state
+/supabase/.temp/
+/supabase/.branches/

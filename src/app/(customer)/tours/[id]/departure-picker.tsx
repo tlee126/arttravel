@@ -3,6 +3,7 @@
 import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank";
 import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
+import { useLoadingInteraction } from "@/app/components/loading-signals";
 import { useState } from "react";
 import {
   DEPARTURE_STATUS_LABELS,
@@ -33,13 +34,14 @@ const departureTime = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export function DeparturePicker({ options, tourId }: { options: DepartureOption[]; tourId: string }) {
+  const ready = useLoadingInteraction();
   const [selectedId, setSelectedId] = useState<string>();
   const selected = options.find(({ departure }) => departure.ma_lich_khoi_hanh === selectedId)
     ?? options.find(({ canBook }) => canBook)
     ?? options[0];
 
   return (
-    <aside aria-labelledby="tour-booking-title" className="tour-detail-booking" id="lich-khoi-hanh">
+    <aside ref={ready} data-loading-interaction="pending" aria-labelledby="tour-booking-title" className="tour-detail-booking" id="lich-khoi-hanh">
       <span aria-hidden="true" className="tour-detail-booking-corner tour-detail-booking-corner--top-left" />
       <span aria-hidden="true" className="tour-detail-booking-corner tour-detail-booking-corner--top-right" />
       <span aria-hidden="true" className="tour-detail-booking-corner tour-detail-booking-corner--bottom-left" />

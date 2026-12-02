@@ -1,7 +1,8 @@
 export type LoadingOutcome = "ready" | "cancelled" | "timeout";
 
 export function routeKey(url: Pick<URL, "pathname" | "search">) {
-  return url.pathname + url.search;
+  const query = new URLSearchParams(url.search).toString();
+  return query ? `${url.pathname}?${query}` : url.pathname;
 }
 
 export function localDestination(href: string, current: URL) {
@@ -11,24 +12,24 @@ export function localDestination(href: string, current: URL) {
     : null;
 }
 
+export function isLocalUpdate(from: string, to: string) {
+  return from !== to && from.split("?")[0] === "/internal/tours" && to.split("?")[0] === "/internal/tours";
+}
+
 type Attempt = {
   id: number;
   kind: "render" | "navigate" | "traverse";
   from: string;
   target?: string;
   pending: boolean;
-  started: number;
+  local: boolean;
 };
 
 export class LoadingState {
-  attempt: Attempt = { id: 1, kind: "render", from: "", pending: false, started: 0 };
+  attempt: Attempt = { id: 1, kind: "render", from: "", pending: false, local: false };
   phase: "idle" | "loading" | "exiting" = "loading";
   route: string | null = null;
   private sequence = 1;
-
-  mount(now: number) {
-    if (this.attempt.started === 0) this.attempt.started = now;
-  }
 
   setPending(id: number | undefined, pending: boolean) {
     if (this.attempt.id === id && this.attempt.kind === "navigate") {
@@ -38,21 +39,24 @@ export class LoadingState {
     return false;
   }
 
-  begin(kind: Attempt["kind"], started: number, target?: string) {
+  begin(kind: Attempt["kind"], target?: string, origin = this.route ?? "") {
     this.attempt = {
-      id: ++this.sequence, kind, started, target,
-      from: this.route ?? "", pending: kind === "navigate",
+      id: ++this.sequence, kind, target, from: origin,
+      pending: kind === "navigate", local: target !== undefined && isLocalUpdate(origin, target),
     };
     this.phase = "loading";
     return this.attempt.id;
   }
 
-  commit(route: string, now: number) {
+  commit(route: string) {
     const previous = this.route;
     this.route = route;
-    if (previous !== null && previous !== route && (
-      this.phase !== "loading" || this.attempt.kind === "render"
-    )) this.begin("render", now);
+    if (previous === null || previous === route) return;
+    if (this.phase !== "loading" || this.attempt.kind === "render" ||
+      (this.attempt.kind === "traverse" && route !== this.attempt.target) ||
+      (this.attempt.local && !isLocalUpdate(this.attempt.from, route) && route !== this.attempt.from)) {
+      this.begin("render", route, previous);
+    }
   }
 
   readiness(blocked: boolean): LoadingOutcome | null {

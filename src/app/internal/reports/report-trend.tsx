@@ -1,6 +1,8 @@
+import { formatReportDate } from "@/lib/reports/period";
 import { LoadingLink as Link } from "@/app/components/loading-navigation";
 import type { BusinessReportBucket } from "@/lib/reports/data";
 import { formatVnd } from "@/lib/transactions/format";
+import { ReportTrendInteraction } from "./report-trend-interaction";
 
 type Bucket = "month" | "quarter" | "year";
 type Range = { from: string; to: string; bucket: Bucket };
@@ -35,7 +37,7 @@ export function ReportTrend({ periods, range, presets, finance, business, error 
       <div className="report-trend-heading">
         <div>
           <h2 id="report-trend-title">{title}</h2>
-          <p><time dateTime={range.from}>{formatDate(range.from)}</time> – <time dateTime={range.to}>{formatDate(range.to)}</time></p>
+          <p><time dateTime={range.from}>{formatReportDate(range.from)}</time> – <time dateTime={range.to}>{formatReportDate(range.to)}</time></p>
         </div>
         <nav className="report-trend-presets" aria-label="Khoảng thời gian biểu đồ">
           {presets.map(({ label, from, to, bucket }) => (
@@ -48,7 +50,7 @@ export function ReportTrend({ periods, range, presets, finance, business, error 
         </nav>
       </div>
       {error ? <p className="internal-data-message" data-tone="error" role="alert">{error}</p>
-        : periods.length ? <TrendPlot periods={periods} bucket={range.bucket} finance={finance} business={business} />
+        : periods.length ? <TrendPlot key={`${range.from}:${range.to}:${range.bucket}`} periods={periods} bucket={range.bucket} finance={finance} business={business} />
         : <p className="internal-empty-state">Chưa có số liệu theo kỳ.</p>}
     </section>
   );
@@ -90,7 +92,7 @@ function TrendPlot({ periods, bucket, finance, business }: {
 
   return (
     <figure className="report-trend-figure" aria-labelledby="report-trend-title">
-      <div className="report-trend-scroll" tabIndex={0} role="region" aria-label="Biểu đồ xu hướng theo kỳ">
+      <ReportTrendInteraction>
         <svg className="report-trend-plot" viewBox={`0 0 ${width} 270`} style={{ minWidth: Math.max(520, periods.length * 44 + 144) }} role="group" aria-label="Số liệu từng kỳ">
           <defs>
             <linearGradient id="report-trend-jade" x2="0" y2="1">
@@ -135,7 +137,7 @@ function TrendPlot({ periods, bucket, finance, business }: {
             ))}
           </g>}
           {rows.map(({ period, x, amount, bookings }) => {
-            const periodDescription = `${formatDate(period.from)} – ${formatDate(period.to)}`;
+            const periodDescription = `${formatReportDate(period.from)} – ${formatReportDate(period.to)}`;
             const detail = [
               finance ? `Thu đã xác minh: ${formatVnd(amount)}` : null,
               business ? `Booking: ${bookings === null ? "—" : countFormat.format(bookings)}` : null,
@@ -143,7 +145,7 @@ function TrendPlot({ periods, bucket, finance, business }: {
             const tooltipWidth = 312;
             const tooltipX = Math.max(left, Math.min(x - tooltipWidth / 2, right - tooltipWidth));
             return (
-              <g aria-label={[periodDescription, ...detail].join(" · ")} className="report-trend-period" key={period.bucket} role="group" tabIndex={0}>
+              <g aria-label={[periodDescription, ...detail].join(" · ")} aria-pressed={false} className="report-trend-period" key={period.bucket} role="button" tabIndex={0}>
                 <rect className="report-trend-hit-area" x={x - slot / 2 + 1} y={top} width={slot - 2} height={bottom - top} />
                 <g aria-hidden="true" className="report-trend-tooltip" transform={`translate(${tooltipX} ${top + 6})`}>
                   <rect width={tooltipWidth} height={34 + detail.length * 22} rx={7} />
@@ -154,13 +156,13 @@ function TrendPlot({ periods, bucket, finance, business }: {
             );
           })}
         </svg>
-      </div>
+      </ReportTrendInteraction>
       <details className="report-trend-mobile-table">
         <summary>Xem số liệu từng kỳ</summary>
         <ul>
           {rows.map(({ period, amount, bookings }) => (
             <li key={period.bucket}>
-              <strong>{formatDate(period.from)} – {formatDate(period.to)}</strong>
+              <strong>{formatReportDate(period.from)} – {formatReportDate(period.to)}</strong>
               {finance ? <span>Thu đã xác minh: {formatVnd(amount)}</span> : null}
               {business ? <span>Booking: {bookings === null ? "—" : countFormat.format(bookings)}</span> : null}
             </li>
@@ -181,9 +183,6 @@ function axisStep(values: (number | null)[]) {
   return ([1, 2, 2.5, 4, 5, 10].find((multiple) => Number.isInteger(multiple * base) && multiple * base >= target) ?? 10) * base;
 }
 
-function formatDate(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split("-").reverse().join("/") : value;
-}
 
 function bucketLabel(value: string, bucket: Bucket, showYear: boolean) {
   const [year, month] = value.split("-");

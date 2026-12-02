@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getInternalAccess } from "@/lib/auth/internal-user";
 import { InternalNavigation } from "./internal-navigation";
 import { LoadingBoundary } from "@/app/components/loading-signals";
+import "./internal-interaction.css";
 
 export default function InternalLayout({ children }: LayoutProps<"/internal">) {
   return (

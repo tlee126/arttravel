@@ -37,13 +37,14 @@ export function CatalogPagination({ basePath, params, page, pageSize, total }: {
   ) : null;
 }
 
-export function CatalogSearch({ basePath, query, label }: {
+export function CatalogSearch({ basePath, query, label, trackInteraction }: {
   basePath: string;
   query: string;
   label: string;
+  trackInteraction?: boolean;
 }) {
   return (
-    <LoadingSearchForm action={basePath} className="ui-filters">
+    <LoadingSearchForm action={basePath} className="ui-filters" trackInteraction={trackInteraction}>
       <label>{label}<input className="ui-field" type="search" name="q" maxLength={100} defaultValue={query} /></label>
       <div className="ui-actions">
         <button className="ui-button ui-button-primary" type="submit">Tìm kiếm</button>

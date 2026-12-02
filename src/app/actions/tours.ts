@@ -15,8 +15,11 @@ import {
   PRICE_STATUSES,
   TOUR_PUBLICATION,
   TOUR_TYPE_SCHEDULED,
+  TOUR_MAX_CAPACITY,
+  TOUR_PRICE_INPUT,
+  TOUR_SEAT_WEIGHT_INPUT,
   isUuid,
-  toDateTimeLocal,
+  parseTourLocalDateTime,
 } from "@/lib/tours/domain";
 
 async function requireTourAdmin() {
@@ -49,14 +52,7 @@ function readOptionalText(formData: FormData, name: string, maxLength: number) {
 
 function readDateTime(formData: FormData, name: string) {
   const value = formData.get(name);
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
-    return null;
-  }
-
-  const date = new Date(`${value}:00+07:00`);
-  if (Number.isNaN(date.getTime())) return null;
-  const iso = date.toISOString();
-  return toDateTimeLocal(iso) === value ? iso : null;
+  return typeof value === "string" ? parseTourLocalDateTime(value) : null;
 }
 
 function tourPath(maTour: string) {
@@ -216,7 +212,7 @@ export async function saveDepartureAction(formData: FormData) {
     !maTour || !isUuid(maTour) ||
     (maLich !== null && !isUuid(maLich)) ||
     !start || !end || Date.parse(end) <= Date.parse(start) ||
-    !Number.isSafeInteger(capacity) || capacity < 0 || capacity > 2147483647 ||
+    !Number.isSafeInteger(capacity) || capacity < 0 || capacity > TOUR_MAX_CAPACITY ||
     !status || !(DEPARTURE_STATUSES as readonly string[]).includes(status)
   ) {
     redirect(`${returnPath}?status=schedule-validation`);
@@ -277,7 +273,7 @@ export async function savePriceAction(formData: FormData) {
     (maLich !== null && !isUuid(maLich)) ||
     !nhomKhach ||
     dieuKien === undefined ||
-    !/^\d{1,16}(?:\.\d{1,2})?$/.test(donGia) ||
+    !TOUR_PRICE_INPUT.test(donGia) ||
     !status || !(PRICE_STATUSES as readonly string[]).includes(status)
   ) {
     redirect(`${returnPath}?status=price-validation`);
@@ -356,7 +352,7 @@ export async function saveTourGroupSeatWeightAction(formData: FormData) {
 
   if (
     !maTour || !isUuid(maTour) || !nhomKhach ||
-    !/^\d{1,9}(?:\.\d{1,3})?$/.test(weight)
+    !TOUR_SEAT_WEIGHT_INPUT.test(weight)
   ) {
     redirect(`${returnPath}?status=weight-validation`);
   }

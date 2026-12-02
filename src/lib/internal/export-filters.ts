@@ -1,3 +1,4 @@
+import { resolveReportPeriod } from "@/lib/reports/period";
 import type { InternalRole } from "@/lib/auth/roles";
 import { isUuid } from "@/lib/customers/types";
 import { OPERATION_STATUS_LABELS, OPERATION_TYPE_LABELS } from "@/lib/operations/types";
@@ -67,8 +68,8 @@ export function operationFilters(params: Params, isAdmin: boolean) {
   };
 }
 
-export function reportFilters(params: Params) {
+export function reportFilters(params: Params, today?: string) {
   const group = first(params.group);
   const bucket: "month" | "quarter" | "year" = group === "year" || group === "quarter" ? group : "month";
-  return { from: first(params.from), to: first(params.to), bucket };
+  return { ...resolveReportPeriod(params.from || undefined, params.to || undefined, today), bucket };
 }

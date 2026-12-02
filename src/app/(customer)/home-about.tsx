@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/app/components/ui-icon";
+import { useCustomerReveal } from "@/app/components/use-customer-reveal";
 import styles from "./home-about.module.css";
 
 const values: { icon: IconName; title: string; description?: string }[] = [
@@ -23,6 +24,7 @@ const sampleReviews = [
 
 export function HomeAbout() {
   const [activeReview, setActiveReview] = useState(0);
+  const intro = useCustomerReveal();
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,7 +54,7 @@ export function HomeAbout() {
   return (
     <div className={styles.section}>
       <section aria-labelledby="home-about-title" className={styles.about}>
-        <div className={styles.intro}>
+        <div className={`${styles.intro} customer-reveal`} ref={intro}>
           <h2 id="home-about-title">Về Art Travel</h2>
           <p>Art Travel tổ chức tour kết hợp khám phá và nghỉ dưỡng, cùng dịch vụ sự kiện trọn gói.</p>
         </div>

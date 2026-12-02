@@ -116,6 +116,18 @@ export function toDateTimeLocal(value: string) {
   return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
 }
 
+export const TOUR_MAX_CAPACITY = 2147483647;
+export const TOUR_PRICE_INPUT = /^\d{1,16}(?:\.\d{1,2})?$/;
+export const TOUR_SEAT_WEIGHT_INPUT = /^\d{1,9}(?:\.\d{1,3})?$/;
+
+export function parseTourLocalDateTime(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00+07:00`);
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1) return null;
+  const iso = date.toISOString();
+  return toDateTimeLocal(iso) === value ? iso : null;
+}
+
 export function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value,

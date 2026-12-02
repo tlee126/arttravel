@@ -1,0 +1,3 @@
+# Supabase local development project identifier.
+# This is not a Cloud project link; run `supabase link` after installing the CLI.
+project_id = "arttravel"

@@ -88,7 +88,7 @@ async function OperationsContent({ searchParams }: { searchParams: SearchParams 
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3 text-sm">
                 <p className="text-zinc-600">Người phụ trách: <span className="font-medium text-zinc-900">{program.owner_name ?? "Chưa phân công"}</span></p>
-                <Link className="font-semibold text-teal-900 underline underline-offset-4" href={operationPath(program.program_type, program.program_id)}>Mở chương trình <Icon name="arrow-right" size="sm" /></Link>
+                <Link className="internal-action-link font-semibold text-teal-900 underline underline-offset-4" href={operationPath(program.program_type, program.program_id)}>Mở chương trình <Icon name="arrow-right" size="sm" /></Link>
               </div>
             </article>
           ))}

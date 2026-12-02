@@ -50,6 +50,9 @@
 }
 
 .panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(4.75rem + 0.75rem);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(34rem, calc(100vw - var(--chat-right) - var(--chat-left)));
@@ -61,6 +64,8 @@
   box-shadow: 0 12px 36px #541c2129;
   font-size: .925rem;
 }
+
+.panel[hidden] { display: none; pointer-events: none; }
 
 .header {
   position: relative;
@@ -181,7 +186,6 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.links a:hover { background: var(--surface-hover); text-decoration: underline; }
 .links small { display: block; margin-top: .15rem; color: var(--text-secondary); }
 .links svg { flex: none; }
 
@@ -252,6 +256,46 @@
 .composer input::placeholder { color: var(--text-muted); }
 .composer button { min-width: 4.5rem; min-height: 48px; padding: .4rem .9rem; font-family: var(--font-heading); font-size: 1.05rem; font-weight: 700; }
 .composer button:disabled { opacity: 1; cursor: default; background: linear-gradient(155deg, #974048, #773039); }
+
+.launcher:active { scale: 0.97; transition-duration: 0s; }
+
+@media (hover: hover) and (pointer: fine) {
+  .launcher:not([aria-expanded="true"]):hover { background: var(--brand-primary-hover); }
+  .launcher:hover img { filter: drop-shadow(0 4px 7px color-mix(in srgb, var(--brand-primary-hover) 58%, transparent)); }
+  .headerActions button:hover:enabled, .links a:hover, .chip:hover { background: var(--surface-hover); }
+  .links a:hover { text-decoration: underline; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launcher {
+    transition: var(--motion-background), var(--motion-shadow), scale 170ms var(--customer-spring);
+  }
+
+  .launcher:active { transition-duration: 0s; }
+
+  .panel {
+    opacity: 1;
+    transition: opacity var(--customer-panel-motion) var(--motion-ease),
+      translate var(--customer-panel-motion) var(--motion-ease),
+      display var(--customer-panel-motion) allow-discrete;
+  }
+
+  .panel[hidden] { opacity: 0; translate: 0 0.375rem; }
+
+  @starting-style {
+    .panel:not([hidden]) { opacity: 0; translate: 0 0.375rem; }
+  }
+
+  @media (pointer: coarse) {
+    .widget { --customer-panel-motion: 130ms; }
+    .launcher { transition-duration: 130ms; }
+    .launcher:active { scale: 0.985; transition-duration: 0s; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher:active { scale: none; opacity: 0.85; }
+}
 
 @media (max-width: 640px) {
   .widget { --chat-inset: .55rem; }

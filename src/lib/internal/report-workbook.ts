@@ -1,3 +1,4 @@
+import { formatReportDate } from "@/lib/reports/period";
 import "server-only";
 import ExcelJS from "exceljs";
 import { getInternalDashboardSummary, getBusinessTimeSeries } from "@/lib/reports/data";
@@ -5,7 +6,6 @@ import { getTransactions, getTransactionDetail } from "@/lib/transactions/data";
 import { PAYMENT_STATUS_LABELS } from "@/lib/transactions/types";
 import { searchOperationPrograms } from "@/lib/operations/data";
 import { OPERATION_STATUS_LABELS, OPERATION_TYPE_LABELS } from "@/lib/operations/types";
-import { trendPresets } from "@/app/internal/reports/report-trend";
 import { operationFilters, reportFilters, transactionFilters } from "./export-filters";
 
 export type Cell = string | number | Date | null;
@@ -73,19 +73,18 @@ export async function allPages<T>(
   return rows;
 }
 
-export async function exportReports(book: ExcelJS.Workbook, filters: ReturnType<typeof reportFilters>, showTrend: boolean) {
+export async function exportReports(book: ExcelJS.Workbook, filters: ReturnType<typeof reportFilters>) {
   const { from, to, bucket } = filters;
-  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const range = from && to ? { from, to, bucket } : showTrend ? trendPresets(today)[0] : null;
+  const range = { from, to, bucket };
   const [result, series] = await Promise.all([
     getInternalDashboardSummary(from, to),
-    range ? getBusinessTimeSeries(range.from, range.to, range.bucket) : null,
+    getBusinessTimeSeries(from, to, bucket),
   ]);
   if (result.error || !result.summary || series?.error) throw new ExportFailure(result.error ?? series?.error ?? "Không tải được báo cáo.");
   const summary = result.summary;
   sheet(book, "Kỳ báo cáo", ["Thông tin", "Giá trị"], [
-    ["Tổng hợp từ ngày", from || "Không giới hạn"], ["Tổng hợp đến ngày", to || "Không giới hạn"],
-    ["Chuỗi theo kỳ", range ? `${range.from} đến ${range.to} · ${{ month: "Tháng", quarter: "Quý", year: "Năm" }[range.bucket]}` : null],
+    ["Tổng hợp từ ngày", formatReportDate(from)], ["Tổng hợp đến ngày", formatReportDate(to)],
+    ["Chuỗi theo kỳ", `${formatReportDate(range.from)} đến ${formatReportDate(range.to)} · ${{ month: "Tháng", quarter: "Quý", year: "Năm" }[range.bucket]}`],
   ]);
   const periods = series?.periods ?? [];
   if (summary.business) {
@@ -100,7 +99,7 @@ export async function exportReports(book: ExcelJS.Workbook, filters: ReturnType<
     if (series) sheet(book, "Kinh doanh theo kỳ", ["Từ ngày", "Đến ngày", "Booking", "Yêu cầu", "Dịch vụ chốt", "Báo giá", "Booking xác nhận", "Yêu cầu chuyển đổi", "Tỷ lệ xác nhận booking", "Tỷ lệ chuyển đổi yêu cầu"],
       periods.map((p) => {
         const requests = p.business?.request_by_type_status.reduce((n, r) => n + r.count, 0);
-        return [p.from, p.to, p.business?.booking_total ?? null, requests ?? null, p.business?.service_confirmed ?? null,
+        return [formatReportDate(p.from), formatReportDate(p.to), p.business?.booking_total ?? null, requests ?? null, p.business?.service_confirmed ?? null,
           p.conversion?.quotes ?? null, p.conversion?.bookings_confirmed ?? null, p.conversion?.requests_converted ?? null,
           rate(p.conversion?.bookings_confirmed, p.business?.booking_total), rate(p.conversion?.requests_converted, requests)];
       }));
@@ -116,7 +115,7 @@ export async function exportReports(book: ExcelJS.Workbook, filters: ReturnType<
       ["Còn phải thu · giao dịch xác nhận trong kỳ", money(finance.receivable_for_transactions_confirmed_in_period)],
     ]);
     if (series) sheet(book, "Tài chính theo kỳ", ["Từ ngày", "Đến ngày", "Giá trị giao dịch xác nhận", "Thu xác minh", "Hoàn thực tế", "Thực thu ròng", "Công nợ cuối kỳ"],
-      periods.map((p) => [p.from, p.to, money(p.finance?.confirmed_transaction_value ?? null), money(p.finance?.verified_collections ?? null), money(p.finance?.actual_refunds ?? null), money(p.finance?.net_cash_flow_in_period ?? null), money(p.closing_receivable)]));
+      periods.map((p) => [formatReportDate(p.from), formatReportDate(p.to), money(p.finance?.confirmed_transaction_value ?? null), money(p.finance?.verified_collections ?? null), money(p.finance?.actual_refunds ?? null), money(p.finance?.net_cash_flow_in_period ?? null), money(p.closing_receivable)]));
   }
   if (summary.operations) {
     sheet(book, "Vận hành", ["Chỉ tiêu", "Số lượng"], [
@@ -125,7 +124,7 @@ export async function exportReports(book: ExcelJS.Workbook, filters: ReturnType<
       ...summary.operations.status_counts.map(({ status, count }) => [OPERATION_STATUS_LABELS[status as keyof typeof OPERATION_STATUS_LABELS] ?? status, count]),
     ]);
     if (from && to && series) sheet(book, "Vận hành theo kỳ", ["Từ ngày", "Đến ngày", "Dịch vụ vận hành", "Chương trình hoàn thành"],
-      periods.map((p) => [p.from, p.to, p.operations?.assigned_services ?? null, p.completed_programs]));
+      periods.map((p) => [formatReportDate(p.from), formatReportDate(p.to), p.operations?.assigned_services ?? null, p.completed_programs]));
   }
 }
 
@@ -161,7 +160,7 @@ export async function exportTransactions(book: ExcelJS.Workbook, filters: Return
   sheet(book, "Thu đã xác minh", ["Mã giao dịch", "Mã khoản thu", "Thời điểm nhận", "Số tiền (VND)", "Hình thức", "Tham chiếu"], receipts);
   sheet(book, "Hoàn thực tế", ["Mã giao dịch", "Mã khoản hoàn", "Thời điểm hoàn", "Số tiền (VND)", "Hình thức", "Tham chiếu"], refunds);
   sheet(book, "Phạm vi đối soát", ["Thông tin", "Giá trị"], [
-    ["Lọc theo ngày xác nhận giao dịch", `${filters.from || "Không giới hạn"} đến ${filters.to || "Không giới hạn"}`],
+    ["Lọc theo ngày xác nhận giao dịch", `${formatReportDate(filters.from)} đến ${formatReportDate(filters.to)}`],
     ["Khoản thu và hoàn", "Các khoản thuộc giao dịch đã lọc, theo lịch sử đến thời điểm tải."],
     ["Tình trạng thanh toán", filters.paymentStatus ? PAYMENT_STATUS_LABELS[filters.paymentStatus] : "Tất cả"],
     ["Múi giờ", "Việt Nam (UTC+07:00)"],

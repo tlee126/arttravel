@@ -22,6 +22,7 @@ const suggestions = [
   { question: "Xem booking của tôi", Glyph: CalendarCheckIcon },
 ];
 const chatPages = new Set(["/", "/tours", "/services", "/gioi-thieu"]);
+const dragon = "/loading/dragon.webp";
 const brandLogo = "/brand/arttravel-logo.webp";
 
 type Message = { id: number; from: "customer" | "assistant"; text: string; links?: ChatLink[]; error?: boolean };
@@ -168,7 +169,7 @@ export function CustomerChat() {
           <div ref={transcript} className={styles.transcript}>
             <div role="log" aria-label="Tin nhắn" aria-live="polite" className={styles.messages}>
               <div className={styles.greeting}>
-                <Icon name="chat" size="lg" />
+                {open ? <Image src={dragon} alt="" width={76} height={76} unoptimized /> : <Icon name="chat" size="lg" />}
                 <p>Chào bạn! Bạn có thể nhắn “đi biển cuối tuần” hoặc “tour dưới 3 triệu”. Mình cũng có thể tư vấn Tour đoàn và Sự kiện.</p>
               </div>
               {messages.map((message) => (
@@ -227,7 +228,7 @@ export function CustomerChat() {
           }
         }}
       >
-        <Icon name="chat" size="lg" />
+        {open ? <Image src={dragon} alt="" width={76} height={76} unoptimized /> : <Icon name="chat" size="lg" />}
       </button>
     </aside>
   );

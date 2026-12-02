@@ -20,7 +20,7 @@
   color: var(--foreground);
 }
 
-.widget:has(.panel) { z-index: 51; }
+.widget:has(.panel:not([hidden])) { z-index: 51; }
 
 .launcher,
 .composer button {
@@ -41,8 +41,22 @@
 }
 
 .launcher svg { width: 1.9rem; height: 1.9rem; }
-.launcher:hover,
+.launcher:not([aria-expanded="true"]):hover,
 .composer button:hover:enabled { background: var(--brand-primary-hover); }
+
+.launcher[aria-expanded="true"] {
+  width: 4.75rem;
+  height: 4.75rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.launcher img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--brand-primary-hover) 42%, transparent));
+}
 
 .widget :is(button, a, input):focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -308,6 +322,7 @@
   }
   .widget > * { pointer-events: auto; }
   .launcher { width: 3.25rem; height: 3.25rem; }
+  .launcher[aria-expanded="true"] { width: 4.25rem; height: 4.25rem; }
   .panel { height: min(38rem, calc(100dvh - 4.5rem - var(--chat-bottom) - env(safe-area-inset-top))); }
   .header { padding-inline: .55rem; }
   .headerActions { gap: .15rem; }
